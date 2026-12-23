@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Đăng nhập</title></head>
+<body>
+  <h1>Đăng nhập</h1>
+  <p th:if="${param.error}">Sai tên đăng nhập hoặc mật khẩu</p>
+  <p th:if="${param.moi}">Đăng ký thành công, mời đăng nhập</p>
+  <form th:action="@{/dang-nhap}" method="post">
+    <input name="username" placeholder="Tên đăng nhập" required>
+    <input name="password" type="password" placeholder="Mật khẩu" required>
+    <button>Đăng nhập</button>
+  </form>
+  <a th:href="@{/dang-ky}">Đăng ký tài khoản khách</a>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Quản lý sân</title></head>
+<body>
+  <h1>Quản lý sân</h1>
+
+  <form th:action="@{/chu-san/san}" method="post">
+    <input name="ten" placeholder="Tên sân" required>
+    <input name="giaMoiGio" type="number" min="0" placeholder="Giá mỗi giờ" required>
+    <button>Thêm sân</button>
+  </form>
+
+  <ul>
+    <li th:each="s : ${dsSan}">
+      <span th:text="|${s.ten} - ${s.giaMoiGio}đ - ${s.dangMo ? 'Đang mở' : 'Đã đóng'}|"></span>
+      <form th:action="@{/chu-san/san/{id}/dong-mo(id=${s.id})}" method="post">
+        <button th:text="${s.dangMo ? 'Đóng sân' : 'Mở sân'}"></button>
+      </form>
+    </li>
+  </ul>
+</body>
+</html>

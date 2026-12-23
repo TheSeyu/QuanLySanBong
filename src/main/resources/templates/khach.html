@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Danh sách sân</title></head>
+<body>
+  <h1>Sân đang mở</h1>
+  <ul>
+    <li th:each="s : ${dsSan}" th:if="${s.dangMo}"
+        th:text="|${s.ten} - ${s.giaMoiGio}đ/giờ|"></li>
+  </ul>
+  <form th:action="@{/dang-xuat}" method="post" th:if="false"></form>
+  <form th:action="@{/logout}" method="post"><button>Đăng xuất</button></form>
+</body>
+</html>
