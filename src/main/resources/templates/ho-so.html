@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Hồ sơ', ~{::main})}">
+<body>
+<main class="vua">
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot-thua">
+    <h1>Hồ sơ cá nhân</h1>
+    <form class="the cot" th:action="@{/ho-so}" th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
+      <div class="hang">
+        <img class="avatar lon" th:if="${toi.anhDaiDien}" th:src="@{/anh/{t}(t=${toi.anhDaiDien})}" alt="Ảnh đại diện">
+        <div class="truong" style="flex:1"><label for="anh">Ảnh đại diện (png, gif, jpg, tối đa 5MB)</label><input id="anh" name="anh" type="file" accept=".png,.gif,.jpg,.jpeg"></div>
+      </div>
+      <div class="luoi-form" style="align-items:start">
+        <div class="truong"><label for="hoTen">Họ và tên</label><input th:field="*{hoTen}"><p class="loi-truong" th:if="${#fields.hasErrors('hoTen')}" th:text="${#fields.errors('hoTen')[0]}"></p></div>
+        <div class="truong"><label for="emailCoDinh">Email (không đổi được)</label><input id="emailCoDinh" th:value="${toi.email}" disabled></div>
+        <div class="truong"><label for="soDienThoai">Số điện thoại</label><input th:field="*{soDienThoai}" type="tel"><p class="loi-truong" th:if="${#fields.hasErrors('soDienThoai')}" th:text="${#fields.errors('soDienThoai')[0]}"></p></div>
+        <div class="truong"><label for="ngaySinh">Ngày sinh</label><input th:field="*{ngaySinh}" type="date"><p class="loi-truong" th:if="${#fields.hasErrors('ngaySinh')}">Ngày sinh không hợp lệ</p></div>
+      </div>
+      <fieldset><legend class="nhan">Giới tính</legend><div class="hang">
+        <label class="chon" th:each="g : ${ {'Nam', 'Nữ', 'Khác'} }"><input type="radio" name="gioiTinh" th:value="${g}" th:checked="*{gioiTinh} == ${g}"> <span th:text="${g}"></span></label>
+      </div></fieldset>
+
+      <th:block th:if="${toi.vaiTro.name() == 'CHU_SAN'}">
+        <h2>Nơi nhận tiền cọc</h2>
+        <p class="nhat nho">Khách thấy thông tin này khi chuyển cọc. Cần ít nhất một cách nhận tiền để xác nhận được lịch đặt.</p>
+        <div class="luoi-form" style="align-items:start">
+          <div class="truong"><label for="maNganHang">Ngân hàng</label><select th:field="*{maNganHang}"><option value="">Chưa chọn</option><option th:each="h : ${nganHang}" th:value="${h.key}" th:text="${h.value}"></option></select></div>
+          <div class="truong"><label for="soTaiKhoan">Số tài khoản</label><input th:field="*{soTaiKhoan}" inputmode="numeric"><p class="loi-truong" th:if="${#fields.hasErrors('soTaiKhoan')}" th:text="${#fields.errors('soTaiKhoan')[0]}"></p></div>
+          <div class="truong"><label for="tenTaiKhoan">Tên chủ tài khoản</label><input th:field="*{tenTaiKhoan}"></div>
+          <div class="truong"><label for="soMomo">Số MoMo</label><input th:field="*{soMomo}" type="tel"><p class="loi-truong" th:if="${#fields.hasErrors('soMomo')}" th:text="${#fields.errors('soMomo')[0]}"></p></div>
+          <div class="truong"><label for="soZalopay">Số ZaloPay</label><input th:field="*{soZalopay}" type="tel"><p class="loi-truong" th:if="${#fields.hasErrors('soZalopay')}" th:text="${#fields.errors('soZalopay')[0]}"></p></div>
+        </div>
+      </th:block>
+      <div class="hang"><button class="nut">Lưu thay đổi</button><a class="nut phu" th:href="@{/ho-so}">Hủy</a></div>
+    </form>
+
+    <form class="the cot" th:action="@{/ho-so/mat-khau}" method="post">
+      <h2>Đổi mật khẩu</h2>
+      <div class="luoi-form">
+        <div class="truong"><label for="cu">Mật khẩu hiện tại</label><input id="cu" name="cu" type="password" autocomplete="current-password" required></div>
+        <div class="truong"><label for="moi">Mật khẩu mới</label><input id="moi" name="moi" type="password" minlength="6" maxlength="64" autocomplete="new-password" required></div>
+        <div class="truong"><label for="nhapLai">Nhập lại mật khẩu mới</label><input id="nhapLai" name="nhapLai" type="password" autocomplete="new-password" required></div>
+      </div>
+      <div><button class="nut phu">Đổi mật khẩu</button></div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

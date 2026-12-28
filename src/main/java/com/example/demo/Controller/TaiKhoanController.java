@@ -1,5 +1,6 @@
 package com.example.demo.Controller;
 
+import com.example.demo.Entity.*;
 import com.example.demo.Form.*;
 import com.example.demo.Service.*;
 import jakarta.validation.Valid;
@@ -7,15 +8,18 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /** Đăng ký, đăng nhập, quên mật khẩu, hồ sơ và thông báo. */
 @Controller
 public class TaiKhoanController {
     private final TaiKhoanService taiKhoan;
+    private final VietQr vietQr;
 
-    public TaiKhoanController(TaiKhoanService taiKhoan) {
+    public TaiKhoanController(TaiKhoanService taiKhoan, VietQr vietQr) {
         this.taiKhoan = taiKhoan;
+        this.vietQr = vietQr;
     }
 
     @GetMapping("/dang-nhap")
@@ -92,5 +96,32 @@ public class TaiKhoanController {
         }
         ra.addFlashAttribute("thanhCong", "Đặt lại mật khẩu thành công, mời bạn đăng nhập.");
         return "redirect:/dang-nhap";
+    }
+
+    @GetMapping("/ho-so")
+    public String hoSo(@RequestAttribute NguoiDung toi, Model model) {
+        model.addAttribute("form", HoSoForm.tu(toi));
+        model.addAttribute("nganHang", vietQr.getNganHang());
+        return "ho-so";
+    }
+
+    @PostMapping("/ho-so")
+    public String luuHoSo(@RequestAttribute NguoiDung toi, @Valid @ModelAttribute("form") HoSoForm form, BindingResult kq,
+                          @RequestParam(required = false) MultipartFile anh, Model model, RedirectAttributes ra) {
+        if (kq.hasErrors()) {
+            model.addAttribute("nganHang", vietQr.getNganHang());
+            return "ho-so";
+        }
+        taiKhoan.capNhatHoSo(toi.getId(), form, anh);
+        ra.addFlashAttribute("thanhCong", "Cập nhật thành công");
+        return "redirect:/ho-so";
+    }
+
+    @PostMapping("/ho-so/mat-khau")
+    public String doiMatKhau(@RequestAttribute NguoiDung toi, @RequestParam String cu, @RequestParam String moi,
+                             @RequestParam String nhapLai, RedirectAttributes ra) {
+        taiKhoan.doiMatKhau(toi.getId(), cu, moi, nhapLai);
+        ra.addFlashAttribute("thanhCong", "Đổi mật khẩu thành công");
+        return "redirect:/ho-so";
     }
 }

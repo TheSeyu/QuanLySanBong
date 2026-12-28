@@ -1,17 +1,27 @@
 package com.example.demo.Config;
 
+import com.example.demo.Service.TepService;
 import java.time.*;
 import org.springframework.context.annotation.*;
+import org.springframework.http.CacheControl;
 import org.springframework.scheduling.annotation.*;
 import org.springframework.web.servlet.config.annotation.*;
 
 @Configuration
 @EnableAsync
 public class WebConfig implements WebMvcConfigurer {
+    private final TepService tep;
     private final NguoiDungInterceptor nguoiDung;
 
-    public WebConfig(NguoiDungInterceptor nguoiDung) {
+    public WebConfig(TepService tep, NguoiDungInterceptor nguoiDung) {
+        this.tep = tep;
         this.nguoiDung = nguoiDung;
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry r) {
+        r.addResourceHandler("/anh/**").addResourceLocations(tep.getThuMucCongKhai().toUri().toString().replaceAll("/*$", "/"))
+            .setCacheControl(CacheControl.maxAge(Duration.ofDays(30)));
     }
 
     @Override

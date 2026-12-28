@@ -28,3 +28,15 @@ window.addEventListener('pageshow', () => document.querySelectorAll('form[data-d
   delete f.dataset.dangGui;
   delete f.dataset.daHoi;
 }));
+
+// Báo ngay khi chọn tệp quá 5MB, không đợi tải lên xong
+document.querySelectorAll('input[type=file]').forEach((i) => i.addEventListener('change', () => {
+  i.parentElement.querySelector('.loi-truong')?.remove();
+  if (i.files[0]?.size > 5 * 1024 * 1024) {
+    i.value = '';
+    const p = document.createElement('p');
+    p.className = 'loi-truong';
+    p.textContent = 'Tệp quá lớn, tối đa 5MB';
+    i.after(p);
+  }
+}));

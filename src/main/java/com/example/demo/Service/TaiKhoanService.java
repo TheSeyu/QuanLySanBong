@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @Transactional
@@ -26,18 +27,20 @@ public class TaiKhoanService {
     private final PasswordEncoder encoder;
     private final ThuService thu;
     private final ThongBaoService thongBao;
+    private final TepService tep;
     private final Clock dongHo;
     private final String diaChiWeb;
     private final SecureRandom ngauNhien = new SecureRandom();
 
     public TaiKhoanService(NguoiDungRepository repo, MaXacThucRepository maRepo, PasswordEncoder encoder,
-                           ThuService thu, ThongBaoService thongBao, Clock dongHo,
+                           ThuService thu, ThongBaoService thongBao, TepService tep, Clock dongHo,
                            @Value("${app.dia-chi-web}") String diaChiWeb) {
         this.repo = repo;
         this.maRepo = maRepo;
         this.encoder = encoder;
         this.thu = thu;
         this.thongBao = thongBao;
+        this.tep = tep;
         this.dongHo = dongHo;
         this.diaChiWeb = diaChiWeb;
     }
@@ -165,10 +168,39 @@ public class TaiKhoanService {
         n.setKhoaDen(null);
     }
 
+    // ----- Hồ sơ -----
+
+    public void capNhatHoSo(Long id, HoSoForm f, MultipartFile anh) {
+        NguoiDung n = repo.findById(id).orElseThrow(KhongTimThayException::new);
+        String tenAnh = tep.luuAnh(anh);
+        if (tenAnh != null) n.setAnhDaiDien(tenAnh);
+        n.setHoTen(f.getHoTen());
+        n.setSoDienThoai(rongThanhNull(f.getSoDienThoai()));
+        n.setNgaySinh(f.getNgaySinh());
+        n.setGioiTinh(rongThanhNull(f.getGioiTinh()));
+        if (n.getVaiTro() == VaiTro.CHU_SAN) {
+            n.setMaNganHang(rongThanhNull(f.getMaNganHang()));
+            n.setSoTaiKhoan(rongThanhNull(f.getSoTaiKhoan()));
+            n.setTenTaiKhoan(rongThanhNull(f.getTenTaiKhoan()));
+            n.setSoMomo(rongThanhNull(f.getSoMomo()));
+            n.setSoZalopay(rongThanhNull(f.getSoZalopay()));
+        }
+    }
+
+    public void doiMatKhau(Long id, String cu, String moi, String nhapLai) {
+        NguoiDung n = repo.findById(id).orElseThrow(KhongTimThayException::new);
+        if (!encoder.matches(cu, n.getMatKhau())) throw new NghiepVuException("Mật khẩu hiện tại chưa đúng");
+        kiemTraMatKhau(moi);
+        if (!moi.equals(nhapLai)) throw new NghiepVuException("Mật khẩu nhập lại không khớp");
+        n.setMatKhau(encoder.encode(moi));
+    }
+
     private void kiemTraMatKhau(String mk) {
         if (mk == null || mk.length() < 6) throw new NghiepVuException("Mật khẩu cần ít nhất 6 ký tự");
         if (mk.length() > 64) throw new NghiepVuException("Mật khẩu tối đa 64 ký tự");
     }
+
+    private static String rongThanhNull(String s) { return s == null || s.isBlank() ? null : s.trim(); }
 
     private LocalDateTime bayGio() { return LocalDateTime.now(dongHo); }
 }
