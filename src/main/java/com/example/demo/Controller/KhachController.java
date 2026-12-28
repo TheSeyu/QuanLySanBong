@@ -45,6 +45,8 @@ public class KhachController {
     public String chiTiet(@PathVariable Long id, @RequestAttribute NguoiDung toi, Model model) {
         DatSan d = repo.chiTiet(id).filter(x -> x.getKhach().getId().equals(toi.getId())).orElseThrow(KhongTimThayException::new);
         model.addAttribute("d", d);
+        model.addAttribute("coTheHuy", datSan.coTheHuy(d));
+        model.addAttribute("phanTramHoan", datSan.phanTramHoan(d));
         model.addAttribute("phuongThuc", DatSanService.phuongThucNhan(d.getSan().getChuSan()));
         model.addAttribute("conGiay", d.getHanCoc() == null ? 0 : Math.max(0, Duration.between(LocalDateTime.now(dongHo), d.getHanCoc()).toSeconds()));
         return "khach/chi-tiet";
@@ -58,6 +60,13 @@ public class KhachController {
         if (!daChuyen) throw new NghiepVuException("Vui lòng đánh dấu xác nhận đã chuyển tiền");
         datSan.baoDaChuyenCoc(id, toi, phuongThuc, ghiChu);
         ra.addFlashAttribute("thanhCong", "Đã ghi nhận. Chủ sân sẽ kiểm tra và xác nhận tiền cọc.");
+        return "redirect:/khach/dat-san/" + id;
+    }
+
+    @PostMapping("/dat-san/{id}/huy")
+    public String huy(@PathVariable Long id, @RequestAttribute NguoiDung toi, RedirectAttributes ra) {
+        datSan.huy(id, toi);
+        ra.addFlashAttribute("thanhCong", "Đã hủy lịch đặt sân.");
         return "redirect:/khach/dat-san/" + id;
     }
 }

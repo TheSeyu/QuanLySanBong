@@ -13,11 +13,19 @@
           <p class="so" th:text="|${d.san.ten}, ${@dd.khung(d.phutBatDau, d.phutKetThuc)} ngày ${@dd.ngay(d.ngay)}|"></p>
           <p><strong class="so" th:text="${@dd.tien(d.tienCoc)}"></strong>
             <span th:text="${d.baoCocLuc != null ? 'khách báo đã chuyển qua ' + d.phuongThuc.nhan + ' lúc ' + @dd.luc(d.baoCocLuc) : 'khách chưa chuyển, hạn đến ' + @dd.luc(d.hanCoc)}"></span></p>
-          <p class="nho" th:if="${!#strings.isEmpty(d.ghiChuCoc)}" th:text="|Ghi chú: ${d.ghiChuCoc}|"></p></div>
+          <p class="nho" th:if="${!#strings.isEmpty(d.ghiChuCoc)}" th:text="|Ghi chú: ${d.ghiChuCoc}|"></p>
+          <p class="nho" th:if="${d.trangThai.name() == 'DA_HUY'}" th:text="|Lịch đã hủy, cần hoàn ${@dd.tien(d.tienHoan)} nếu đã nhận cọc.|"></p></div>
         <div class="hang">
           <form th:action="@{/chu-san/thanh-toan/{id}/nhan-coc(id=${d.id})}" method="post" th:with="moTa=|Xác nhận đã nhận đủ ${@dd.tien(d.tienCoc)} cho ${d.ma}?|" th:data-xac-nhan="${moTa}"><button class="nut">Đã nhận cọc</button></form>
           <form th:if="${d.baoCocLuc != null}" th:action="@{/chu-san/thanh-toan/{id}/chua-nhan(id=${d.id})}" method="post" th:data-xac-nhan="|Báo khách là chưa nhận được tiền cọc của ${d.ma}?|"><button class="nut nguy">Chưa nhận được</button></form>
         </div>
+      </article>
+    </section>
+    <section class="cot" th:unless="${choHoan.isEmpty()}">
+      <h2>Cần hoàn cọc cho khách</h2>
+      <article class="the the-dat" th:each="d : ${choHoan}">
+        <div><h3 th:text="|${d.ma} · ${d.khach.hoTen}|"></h3><p th:text="|${d.san.ten} · điện thoại ${d.khach.soDienThoai ?: 'chưa có'}|"></p><p><strong class="so" th:text="${@dd.tien(d.tienHoan)}"></strong> <span class="nhat" th:text="|trên tổng cọc ${@dd.tien(d.tienCoc)}|"></span></p></div>
+        <form th:action="@{/chu-san/thanh-toan/{id}/da-hoan(id=${d.id})}" method="post" th:with="moTa=|Xác nhận đã chuyển hoàn ${@dd.tien(d.tienHoan)} cho khách?|" th:data-xac-nhan="${moTa}"><button class="nut">Đã hoàn cọc</button></form>
       </article>
     </section>
     <section class="cot">

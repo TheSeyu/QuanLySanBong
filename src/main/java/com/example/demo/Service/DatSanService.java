@@ -105,6 +105,34 @@ public class DatSanService {
         return kq;
     }
 
+    /** Hủy trước 24 giờ hoàn 100%, từ 12 đến 24 giờ hoàn 50%, dưới 12 giờ không hoàn. */
+    public int phanTramHoan(DatSan d) {
+        Duration con = Duration.between(bayGio(), d.getBatDau());
+        return con.compareTo(Duration.ofHours(24)) >= 0 ? 100 : con.compareTo(Duration.ofHours(12)) >= 0 ? 50 : 0;
+    }
+
+    public boolean coTheHuy(DatSan d) {
+        return DatSanRepository.GIU_CHO.contains(d.getTrangThai()) && bayGio().isBefore(d.getBatDau());
+    }
+
+    public void huy(Long id, NguoiDung khach) {
+        DatSan d = cuaKhach(id, khach);
+        if (!DatSanRepository.GIU_CHO.contains(d.getTrangThai())) throw new NghiepVuException("Lịch này không thể hủy");
+        if (!coTheHuy(d)) throw new NghiepVuException("Không thể hủy vì quá thời hạn cho phép");
+        boolean daChuyen = d.getBaoCocLuc() != null || d.getNhanCocLuc() != null;
+        if (daChuyen) {
+            d.setTienHoan((int) ((long) d.getTienCoc() * phanTramHoan(d) / 100));
+            if (d.getTienHoan() > 0) d.setTrangThaiHoan(TrangThaiHoan.CHO_HOAN);
+        }
+        d.setTrangThai(TrangThaiDat.DA_HUY);
+        d.setLyDo("Khách thuê hủy");
+        String hoan = !daChuyen ? "" : d.getTienHoan() > 0
+            ? " Tiền cọc cần hoàn: " + DinhDang.tien(d.getTienHoan()) + "." : " Không hoàn cọc theo chính sách hủy.";
+        thongBao.gui(d.getSan().getChuSan(), "Khách hủy lịch", khach.getHoTen() + " đã hủy " + moTa(d) + "." + hoan, "/chu-san/dat-san");
+        thongBao.gui(khach, "Đã hủy lịch đặt sân", "Bạn đã hủy " + moTa(d) + "." + hoan, lienKet(d));
+        thongBao.ghi(LoaiNhatKy.HUY_SAN, khach.getEmail(), "Hủy " + moTa(d), d, d.getTienHoan(), false);
+    }
+
     // ----- Chủ sân -----
 
     public void xacNhan(Long id, NguoiDung chu) {
@@ -165,6 +193,16 @@ public class DatSanService {
         thongBao.gui(d.getKhach(), "Chủ sân chưa nhận được cọc", "Chủ sân chưa nhận được tiền cọc của " + moTa(d)
             + ". Hãy kiểm tra giao dịch hoặc liên hệ chủ sân qua số " + Objects.requireNonNullElse(chu.getSoDienThoai(), "(chưa có)") + ".", lienKet(d));
         thongBao.ghi(LoaiNhatKy.THANH_TOAN, chu.getEmail(), "Chưa nhận được cọc " + d.getMa(), d, d.getTienCoc(), true);
+    }
+
+    public void daHoanCoc(Long id, NguoiDung chu) {
+        DatSan d = cuaChuSan(id, chu);
+        if (d.getTrangThaiHoan() != TrangThaiHoan.CHO_HOAN) throw new NghiepVuException("Lịch này không chờ hoàn cọc");
+        if (d.getNhanCocLuc() == null) throw new NghiepVuException("Hãy xác nhận đã nhận cọc trước khi ghi nhận hoàn");
+        d.setTrangThaiHoan(TrangThaiHoan.DA_HOAN);
+        d.setHoanLuc(bayGio());
+        thongBao.gui(d.getKhach(), "Đã hoàn cọc", "Chủ sân đã hoàn " + DinhDang.tien(d.getTienHoan()) + " cho " + moTa(d) + ".", lienKet(d));
+        thongBao.ghi(LoaiNhatKy.THANH_TOAN, chu.getEmail(), "Hoàn cọc " + d.getMa(), d, d.getTienHoan(), false);
     }
 
     public void thuDu(Long id, NguoiDung chu) {

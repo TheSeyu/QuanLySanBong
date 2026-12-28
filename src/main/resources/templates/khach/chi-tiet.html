@@ -39,6 +39,14 @@
         <p th:text="${d.san.chuSan.hoTen}"></p>
         <p th:if="${d.san.chuSan.soDienThoai}"><a class="so" th:href="|tel:${d.san.chuSan.soDienThoai}|" th:text="${d.san.chuSan.soDienThoai}"></a></p>
       </section>
+      <section class="the cot" th:if="${coTheHuy}">
+        <h2>Hủy đặt sân</h2>
+        <p class="nho">Hủy trước giờ đá từ 24 giờ hoàn 100% cọc, từ 12 đến 24 giờ hoàn 50%, dưới 12 giờ không hoàn.</p>
+        <p class="nho" th:if="${d.baoCocLuc != null or d.nhanCocLuc != null}" th:text="|Nếu hủy ngay bây giờ, bạn được hoàn ${phanTramHoan}% tiền cọc: ${@dd.tien(d.tienCoc * phanTramHoan / 100)}.|"></p>
+        <form th:action="@{/khach/dat-san/{id}/huy(id=${d.id})}" method="post"
+              th:with="moTa=${d.baoCocLuc != null or d.nhanCocLuc != null ? 'Hủy lịch này? Bạn được hoàn ' + phanTramHoan + '% tiền cọc (' + @dd.tien(d.tienCoc * phanTramHoan / 100) + '). Không thể hoàn tác.' : 'Hủy lịch này? Khung giờ sẽ được mở lại cho người khác.'}" th:data-xac-nhan="${moTa}">
+          <button class="nut nguy">Hủy đặt sân</button></form>
+      </section>
     </aside>
   </div>
 </main>
