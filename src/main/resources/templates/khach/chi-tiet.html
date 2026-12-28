@@ -6,7 +6,26 @@
   <p style="margin-bottom:14px"><a th:href="@{/khach/lich-su}">← Lịch sử đặt sân</a></p>
   <div class="doi">
     <div class="cot">
+      <section class="the cot" th:if="${d.trangThai.name() == 'CHO_COC' and d.baoCocLuc == null}">
+        <div class="hai-dau"><h1>Thanh toán tiền cọc</h1><p>Còn <strong class="so" th:data-con-giay="${conGiay}" th:text="${conGiay}"></strong></p></div>
+        <p>Số tiền cần chuyển: <strong class="so" th:text="${@dd.tien(d.tienCoc)}"></strong>. Nội dung chuyển khoản: <strong class="so" th:text="${d.ma}"></strong></p>
+        <form class="cot" th:action="@{/khach/dat-san/{id}/coc(id=${d.id})}" method="post" th:with="chu=${d.san.chuSan}">
+          <div class="truong"><label for="phuong-thuc">Phương thức thanh toán</label>
+            <select id="phuong-thuc" name="phuongThuc" required><option th:each="p : ${phuongThuc}" th:value="${p.name()}" th:text="${p.nhan}"></option></select></div>
+          <div class="cot" data-huong-dan="CHUYEN_KHOAN" th:if="${chu.coTaiKhoanNganHang}">
+            <div class="qr" th:with="qr=${@vietQr.svg(chu.maNganHang, chu.soTaiKhoan, d.tienCoc, d.ma)}" th:utext="${qr}"></div>
+            <p class="nho nhat">Quét mã bằng ứng dụng ngân hàng, hoặc chuyển thủ công theo thông tin dưới đây.</p>
+            <dl class="chi-tiet"><dt>Ngân hàng</dt><dd th:text="${@vietQr.tenNganHang(chu.maNganHang)}"></dd><dt>Số tài khoản</dt><dd class="so" th:text="${chu.soTaiKhoan}"></dd><dt>Chủ tài khoản</dt><dd th:text="${chu.tenTaiKhoan}"></dd></dl>
+          </div>
+          <p data-huong-dan="MOMO" th:if="${chu.soMomo}">Chuyển tiền trong ứng dụng MoMo đến số <strong class="so" th:text="${chu.soMomo}"></strong></p>
+          <p data-huong-dan="ZALOPAY" th:if="${chu.soZalopay}">Chuyển tiền trong ứng dụng ZaloPay đến số <strong class="so" th:text="${chu.soZalopay}"></strong></p>
+          <div class="truong"><label for="ghiChu">Ghi chú (không bắt buộc)</label><input id="ghiChu" name="ghiChu" maxlength="255"></div>
+          <label class="chon"><input type="checkbox" name="daChuyen" value="true" required> Tôi đã chuyển đủ tiền cọc</label>
+          <div><button class="nut">Báo đã chuyển cọc</button></div>
+        </form>
+      </section>
       <p class="bao luu-y" style="margin:0" th:if="${d.trangThai.name() == 'CHO_XAC_NHAN'}">◷ Khung giờ đang được giữ cho bạn. Chủ sân sẽ xác nhận trước khi bạn chuyển cọc.</p>
+      <p class="bao luu-y" style="margin:0" th:if="${d.trangThai.name() == 'CHO_COC' and d.baoCocLuc != null}" th:text="|◷ Bạn đã báo chuyển cọc lúc ${@dd.luc(d.baoCocLuc)}. Chủ sân đang kiểm tra.|"></p>
 
       <section class="the cot">
         <div class="hai-dau"><h2>Thông tin đặt sân</h2><th:block th:replace="~{manh :: ttDat(${d.trangThai})}"></th:block></div>

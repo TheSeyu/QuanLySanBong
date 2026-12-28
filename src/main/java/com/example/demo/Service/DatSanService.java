@@ -81,6 +81,22 @@ public class DatSanService {
         return s.isEmpty() ? " Ngày này đã hết khung giờ trống." : " Gần nhất còn trống: " + s + ".";
     }
 
+    public void baoDaChuyenCoc(Long id, NguoiDung khach, PhuongThuc phuongThuc, String ghiChu) {
+        DatSan d = cuaKhach(id, khach);
+        canTrangThai(d, TrangThaiDat.CHO_COC);
+        if (d.getBaoCocLuc() != null) throw new NghiepVuException("Bạn đã báo chuyển cọc, vui lòng chờ chủ sân xác minh");
+        if (d.getHanCoc().isBefore(bayGio())) throw new NghiepVuException("Đã hết thời gian chờ thanh toán (30 phút)");
+        if (ghiChu != null && ghiChu.length() > 255) throw new NghiepVuException("Ghi chú tối đa 255 ký tự");
+        NguoiDung chu = d.getSan().getChuSan();
+        if (!phuongThucNhan(chu).contains(phuongThuc)) throw new NghiepVuException("Chủ sân không nhận phương thức này");
+        d.setPhuongThuc(phuongThuc);
+        d.setGhiChuCoc(ghiChu);
+        d.setBaoCocLuc(bayGio());
+        thongBao.gui(chu, "Khách báo đã chuyển cọc", khach.getHoTen() + " báo đã chuyển " + DinhDang.tien(d.getTienCoc())
+            + " qua " + phuongThuc.getNhan() + " cho " + moTa(d) + ". Hãy kiểm tra và xác nhận.", "/chu-san/thanh-toan");
+        thongBao.ghi(LoaiNhatKy.THANH_TOAN, khach.getEmail(), "Báo đã chuyển cọc " + d.getMa() + " qua " + phuongThuc.getNhan(), d, d.getTienCoc(), false);
+    }
+
     public static List<PhuongThuc> phuongThucNhan(NguoiDung chu) {
         List<PhuongThuc> kq = new ArrayList<>();
         if (chu.isCoTaiKhoanNganHang()) kq.add(PhuongThuc.CHUYEN_KHOAN);
@@ -120,7 +136,42 @@ public class DatSanService {
         thongBao.ghi(LoaiNhatKy.HUY_SAN, chu.getEmail(), "Từ chối " + moTa(d) + ": " + d.getLyDo(), d, null, false);
     }
 
+    /** Xác nhận đã nhận cọc; cũng dùng cho lịch đã hủy khi khách từng báo chuyển tiền, để sổ tiền luôn đúng. */
+    public void nhanCoc(Long id, NguoiDung chu) {
+        DatSan d = cuaChuSan(id, chu);
+        boolean huySauKhiChuyen = d.getTrangThai() == TrangThaiDat.DA_HUY && d.getBaoCocLuc() != null;
+        if (d.getNhanCocLuc() != null || !huySauKhiChuyen && d.getTrangThai() != TrangThaiDat.CHO_COC)
+            throw new NghiepVuException("Lịch này không chờ xác nhận tiền cọc");
+        d.setNhanCocLuc(bayGio());
+        if (!huySauKhiChuyen) {
+            d.setTrangThai(TrangThaiDat.DA_DAT_COC);
+            thongBao.gui(d.getKhach(), "Đặt cọc thành công", "Chủ sân đã nhận " + DinhDang.tien(d.getTienCoc()) + " tiền cọc cho "
+                + moTa(d) + ". Bạn có thể xem biên nhận trong chi tiết lịch đặt.", lienKet(d));
+        }
+        thongBao.ghi(LoaiNhatKy.THANH_TOAN, chu.getEmail(), "Nhận cọc " + d.getMa(), d, d.getTienCoc(), false);
+    }
+
+    public void chuaNhanCoc(Long id, NguoiDung chu) {
+        DatSan d = cuaChuSan(id, chu);
+        if (d.getBaoCocLuc() == null || d.getNhanCocLuc() != null) throw new NghiepVuException("Lịch này không chờ xác nhận tiền cọc");
+        d.setBaoCocLuc(null);
+        if (d.getTrangThai() == TrangThaiDat.CHO_COC) {
+            // Khách có thêm 30 phút để kiểm tra và chuyển lại
+            d.setHanCoc(hanCocMoi(d));
+        } else {
+            d.setTienHoan(0);
+            d.setTrangThaiHoan(TrangThaiHoan.KHONG);
+        }
+        thongBao.gui(d.getKhach(), "Chủ sân chưa nhận được cọc", "Chủ sân chưa nhận được tiền cọc của " + moTa(d)
+            + ". Hãy kiểm tra giao dịch hoặc liên hệ chủ sân qua số " + Objects.requireNonNullElse(chu.getSoDienThoai(), "(chưa có)") + ".", lienKet(d));
+        thongBao.ghi(LoaiNhatKy.THANH_TOAN, chu.getEmail(), "Chưa nhận được cọc " + d.getMa(), d, d.getTienCoc(), true);
+    }
+
     // ----- Dùng chung -----
+
+    private DatSan cuaKhach(Long id, NguoiDung khach) {
+        return repo.khoa(id).filter(d -> d.getKhach().getId().equals(khach.getId())).orElseThrow(KhongTimThayException::new);
+    }
 
     private DatSan cuaChuSan(Long id, NguoiDung chu) {
         return repo.khoa(id).filter(d -> d.getSan().getChuSan().getId().equals(chu.getId())).orElseThrow(KhongTimThayException::new);

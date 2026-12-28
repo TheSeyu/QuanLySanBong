@@ -16,10 +16,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class KhachController {
     private final DatSanService datSan;
     private final DatSanRepository repo;
+    private final Clock dongHo;
 
-    public KhachController(DatSanService datSan, DatSanRepository repo) {
+    public KhachController(DatSanService datSan, DatSanRepository repo, Clock dongHo) {
         this.datSan = datSan;
         this.repo = repo;
+        this.dongHo = dongHo;
     }
 
     @PostMapping("/dat-san")
@@ -43,6 +45,19 @@ public class KhachController {
     public String chiTiet(@PathVariable Long id, @RequestAttribute NguoiDung toi, Model model) {
         DatSan d = repo.chiTiet(id).filter(x -> x.getKhach().getId().equals(toi.getId())).orElseThrow(KhongTimThayException::new);
         model.addAttribute("d", d);
+        model.addAttribute("phuongThuc", DatSanService.phuongThucNhan(d.getSan().getChuSan()));
+        model.addAttribute("conGiay", d.getHanCoc() == null ? 0 : Math.max(0, Duration.between(LocalDateTime.now(dongHo), d.getHanCoc()).toSeconds()));
         return "khach/chi-tiet";
+    }
+
+    @PostMapping("/dat-san/{id}/coc")
+    public String coc(@PathVariable Long id, @RequestAttribute NguoiDung toi, @RequestParam(required = false) PhuongThuc phuongThuc,
+                      @RequestParam(required = false) String ghiChu, @RequestParam(defaultValue = "false") boolean daChuyen,
+                      RedirectAttributes ra) {
+        if (phuongThuc == null) throw new NghiepVuException("Vui lòng chọn phương thức thanh toán");
+        if (!daChuyen) throw new NghiepVuException("Vui lòng đánh dấu xác nhận đã chuyển tiền");
+        datSan.baoDaChuyenCoc(id, toi, phuongThuc, ghiChu);
+        ra.addFlashAttribute("thanhCong", "Đã ghi nhận. Chủ sân sẽ kiểm tra và xác nhận tiền cọc.");
+        return "redirect:/khach/dat-san/" + id;
     }
 }

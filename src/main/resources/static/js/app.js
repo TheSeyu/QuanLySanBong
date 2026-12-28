@@ -68,6 +68,25 @@ if (lich?.dataset.nguon) {
   veTomTat();
 }
 
+// Đếm ngược thời hạn chuyển cọc
+document.querySelectorAll('[data-con-giay]').forEach((el) => {
+  const het = Date.now() + Number(el.dataset.conGiay) * 1000;
+  const ve = () => {
+    const s = Math.max(0, Math.round((het - Date.now()) / 1000));
+    el.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  };
+  ve();
+  setInterval(ve, 1000);
+});
+
+// Chỉ hiện hướng dẫn của phương thức đang chọn
+const phuongThuc = document.getElementById('phuong-thuc');
+if (phuongThuc) {
+  const ve = () => document.querySelectorAll('[data-huong-dan]').forEach((d) => { d.hidden = d.dataset.huongDan !== phuongThuc.value; });
+  phuongThuc.addEventListener('change', ve);
+  ve();
+}
+
 // Báo ngay khi chọn tệp quá 5MB, không đợi tải lên xong
 document.querySelectorAll('input[type=file]').forEach((i) => i.addEventListener('change', () => {
   i.parentElement.querySelector('.loi-truong')?.remove();

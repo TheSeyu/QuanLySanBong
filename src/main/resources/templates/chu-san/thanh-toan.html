@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Thanh toán', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot-thua">
+    <h1>Quản lý thanh toán</h1>
+    <section class="cot">
+      <h2>Tiền cọc chờ xác nhận</h2>
+      <div class="the nhat" th:if="${choXacMinh.isEmpty()}">Không có khoản cọc nào đang chờ.</div>
+      <article class="the the-dat" th:each="d : ${choXacMinh}">
+        <div><h3 th:text="|${d.ma} · ${d.khach.hoTen}|"></h3>
+          <p class="so" th:text="|${d.san.ten}, ${@dd.khung(d.phutBatDau, d.phutKetThuc)} ngày ${@dd.ngay(d.ngay)}|"></p>
+          <p><strong class="so" th:text="${@dd.tien(d.tienCoc)}"></strong>
+            <span th:text="${d.baoCocLuc != null ? 'khách báo đã chuyển qua ' + d.phuongThuc.nhan + ' lúc ' + @dd.luc(d.baoCocLuc) : 'khách chưa chuyển, hạn đến ' + @dd.luc(d.hanCoc)}"></span></p>
+          <p class="nho" th:if="${!#strings.isEmpty(d.ghiChuCoc)}" th:text="|Ghi chú: ${d.ghiChuCoc}|"></p></div>
+        <div class="hang">
+          <form th:action="@{/chu-san/thanh-toan/{id}/nhan-coc(id=${d.id})}" method="post" th:with="moTa=|Xác nhận đã nhận đủ ${@dd.tien(d.tienCoc)} cho ${d.ma}?|" th:data-xac-nhan="${moTa}"><button class="nut">Đã nhận cọc</button></form>
+          <form th:if="${d.baoCocLuc != null}" th:action="@{/chu-san/thanh-toan/{id}/chua-nhan(id=${d.id})}" method="post" th:data-xac-nhan="|Báo khách là chưa nhận được tiền cọc của ${d.ma}?|"><button class="nut nguy">Chưa nhận được</button></form>
+        </div>
+      </article>
+    </section>
+  </div>
+</main>
+</body>
+</html>

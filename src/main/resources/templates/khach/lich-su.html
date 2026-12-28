@@ -14,7 +14,8 @@
       </div>
       <div class="hang">
         <th:block th:replace="~{manh :: ttDat(${d.trangThai})}"></th:block>
-        <a class="nut be phu" th:href="@{/khach/dat-san/{id}(id=${d.id})}">Xem chi tiết</a>
+        <a class="nut be" th:classappend="${(d.trangThai.name() == 'CHO_COC' and d.baoCocLuc == null) or (d.trangThai.name() == 'HOAN_THANH' and !d.daDanhGia) ? '' : 'phu'}" th:href="@{/khach/dat-san/{id}(id=${d.id})}"
+           th:text="${d.trangThai.name() == 'CHO_COC' and d.baoCocLuc == null ? 'Thanh toán tiền cọc' : d.trangThai.name() == 'HOAN_THANH' and !d.daDanhGia ? 'Đánh giá' : 'Xem chi tiết'}"></a>
       </div>
     </article>
   </div>

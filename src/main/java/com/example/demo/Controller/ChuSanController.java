@@ -184,4 +184,26 @@ public class ChuSanController {
         ra.addFlashAttribute("thanhCong", "Đã từ chối yêu cầu đặt sân.");
         return "redirect:/chu-san/dat-san";
     }
+
+    // ----- Thanh toán -----
+
+    @GetMapping("/thanh-toan")
+    public String thanhToan(@RequestAttribute NguoiDung toi, Model model) {
+        List<DatSan> ds = datRepo.cuaChuSan(toi.getId());
+        List<DatSan> choXacMinh = ds.stream().filter(d -> d.getNhanCocLuc() == null
+            && (d.getBaoCocLuc() != null || d.getTrangThai() == TrangThaiDat.CHO_COC)).toList();
+        model.addAttribute("choXacMinh", choXacMinh);
+        return "chu-san/thanh-toan";
+    }
+
+    @PostMapping("/thanh-toan/{id}/{viec}")
+    public String xuLyThanhToan(@PathVariable Long id, @PathVariable String viec, @RequestAttribute NguoiDung toi, RedirectAttributes ra) {
+        String tb = switch (viec) {
+            case "nhan-coc" -> { datSan.nhanCoc(id, toi); yield "Đã xác nhận nhận tiền cọc"; }
+            case "chua-nhan" -> { datSan.chuaNhanCoc(id, toi); yield "Đã báo khách kiểm tra lại giao dịch"; }
+            default -> throw new KhongTimThayException();
+        };
+        ra.addFlashAttribute("thanhCong", tb);
+        return "redirect:/chu-san/thanh-toan";
+    }
 }

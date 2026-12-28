@@ -25,6 +25,7 @@
           <form class="cot" th:action="@{/chu-san/dat-san/{id}/tu-choi(id=${d.id})}" method="post">
             <div class="truong"><label th:for="|lyDo${d.id}|">Lý do từ chối</label><input th:id="|lyDo${d.id}|" name="lyDo" maxlength="500" required></div><button class="nut nguy">Từ chối yêu cầu</button></form></details>
       </div>
+      <a class="nut phu be" th:if="${d.trangThai.name() == 'CHO_COC'}" th:href="@{/chu-san/thanh-toan}">Kiểm tra tiền cọc</a>
     </article>
   </div>
 </main>
