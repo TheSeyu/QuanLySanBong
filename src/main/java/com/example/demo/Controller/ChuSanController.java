@@ -16,21 +16,23 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Chức năng của chủ sân. */
+/** Chức năng của chủ sân: sân, lịch, yêu cầu đặt, thanh toán và doanh thu. */
 @Controller
 @RequestMapping("/chu-san")
 public class ChuSanController {
     private final SanBongService san;
     private final DatSanService datSan;
+    private final BaoCaoService baoCao;
     private final DatSanRepository datRepo;
     private final KhungGiaRepository giaRepo;
     private final LichKhoaRepository khoaRepo;
     private final Clock dongHo;
 
-    public ChuSanController(SanBongService san, DatSanService datSan, DatSanRepository datRepo,
+    public ChuSanController(SanBongService san, DatSanService datSan, BaoCaoService baoCao, DatSanRepository datRepo,
                             KhungGiaRepository giaRepo, LichKhoaRepository khoaRepo, Clock dongHo) {
         this.san = san;
         this.datSan = datSan;
+        this.baoCao = baoCao;
         this.datRepo = datRepo;
         this.giaRepo = giaRepo;
         this.khoaRepo = khoaRepo;
@@ -217,5 +219,22 @@ public class ChuSanController {
         };
         ra.addFlashAttribute("thanhCong", tb);
         return "redirect:/chu-san/thanh-toan";
+    }
+
+    // ----- Báo cáo -----
+
+    @GetMapping("/bao-cao")
+    public String baoCao(@RequestAttribute NguoiDung toi, @RequestParam(defaultValue = "ngay") String ky, Model model) {
+        Map<String, String> cacKy = new LinkedHashMap<>();
+        cacKy.put("ngay", "Ngày");
+        cacKy.put("tuan", "Tuần");
+        cacKy.put("thang", "Tháng");
+        cacKy.put("quy", "Quý");
+        cacKy.put("nam", "Năm");
+        String chon = cacKy.containsKey(ky) ? ky : "ngay";
+        model.addAttribute("cacKy", cacKy);
+        model.addAttribute("ky", chon);
+        model.addAttribute("b", baoCao.theoKy(toi.getId(), chon));
+        return "chu-san/bao-cao";
     }
 }

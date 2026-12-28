@@ -161,6 +161,24 @@ dl.chi-tiet dd { margin: 0; overflow-wrap: anywhere; }
 .loc a { white-space: nowrap; text-decoration: none; color: inherit; border: 1px solid var(--vien); background: #fff; padding: 6px 13px; border-radius: 18px; font-size: .92rem; }
 .loc a[aria-current] { background: var(--co-dam); color: #fff; border-color: var(--co-dam); }
 
+/* Số liệu và biểu đồ */
+.so-lieu { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--giay); border: 1px solid var(--vien); border-radius: var(--bo); }
+.so-lieu > div { padding: 16px 18px; }
+.so-lieu b { display: block; font: 600 1.55rem/1.25 var(--chu-dau); }
+.bieu-do { position: relative; padding-top: 26px; }
+.bieu-do .dinh { position: absolute; top: 0; left: 0; right: 0; height: 26px; border-bottom: 1px dashed var(--vien); font-size: .82rem; color: var(--muc-nhat); }
+.cac-cot { display: flex; align-items: flex-end; justify-content: space-around; gap: 2px; height: 200px; border-bottom: 1px solid #98a69c; }
+.cot-bd { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; position: relative; }
+.cot-bd i { display: block; width: min(100%, 26px); background: #2f7d4a; border-radius: 4px 4px 0 0; }
+.cot-bd:hover i, .cot-bd:focus-visible i { background: var(--co-dam); }
+.cot-bd:hover::after, .cot-bd:focus-visible::after { content: attr(data-nhan); position: absolute; bottom: 60%; left: 50%; transform: translateX(-50%); background: var(--muc); color: #fff; font-size: .84rem; padding: 6px 10px; border-radius: 4px; white-space: pre; z-index: 2; pointer-events: none; }
+.cot-bd:nth-child(-n+3)::after { left: 0 !important; transform: none !important; }
+.cot-bd:nth-last-child(-n+3)::after { left: auto !important; right: 0; transform: none !important; }
+.truc { display: flex; justify-content: space-around; gap: 2px; font-size: .78rem; color: var(--muc-nhat); padding-top: 5px; }
+.truc span { flex: 1; text-align: center; white-space: nowrap; overflow: visible; width: 0; display: flex; justify-content: center; }
+.truc.day span:not(:nth-child(5n+1)) { visibility: hidden; }
+@media (max-width: 600px) { .truc span:not(:nth-child(4n+1)) { visibility: hidden; } }
+
 /* Khác */
 .qr { width: 220px; border: 1px solid var(--vien); border-radius: var(--bo); padding: 4px; background: #fff; }
 .chon-sao { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }

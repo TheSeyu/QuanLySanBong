@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Báo cáo doanh thu', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot-thua">
+    <div class="cot"><h1>Báo cáo doanh thu</h1>
+      <nav class="loc" aria-label="Kiểu báo cáo"><a th:each="k : ${cacKy}" th:href="@{/chu-san/bao-cao(ky=${k.key})}" th:text="|Theo ${#strings.toLowerCase(k.value)}|" th:attrappend="aria-current=${k.key == ky ? 'true' : null}"></a></nav></div>
+    <div class="the trong-rong" th:if="${b.trong}">Không có dữ liệu trong khoảng thời gian này.</div>
+    <th:block th:unless="${b.trong}">
+      <div class="so-lieu">
+        <div><b class="so" th:text="${@dd.tien(b.doanhThu)}"></b>Tổng doanh thu</div>
+        <div><b class="so" th:text="${b.soLuot}"></b>Lượt đặt sân</div>
+        <div><b class="so" th:text="|${b.tyLeHuy}%|"></b>Tỷ lệ hủy</div>
+      </div>
+      <section th:replace="~{manh :: bieuDo(${b})}"></section>
+      <p class="nhat nho">Doanh thu tính theo ngày tiền vào thực tế: cọc đã nhận, cộng phần còn lại đã thu, trừ cọc đã hoàn.</p>
+    </th:block>
+  </div>
+</main>
+</body>
+</html>

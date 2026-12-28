@@ -25,6 +25,7 @@
           <a th:href="@{/chu-san/dat-san}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/chu-san/dat-san') ? 'page' : null}">Yêu cầu đặt sân</a>
           <a th:href="@{/chu-san/san}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/chu-san/san') ? 'page' : null}">Sân của tôi</a>
           <a th:href="@{/chu-san/thanh-toan}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/chu-san/thanh-toan') ? 'page' : null}">Thanh toán</a>
+          <a th:href="@{/chu-san/bao-cao}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/chu-san/bao-cao') ? 'page' : null}">Doanh thu</a>
         </th:block>
         <th:block th:case="'QUAN_TRI'">
           <a th:href="@{/quan-tri/duyet-san}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/quan-tri/duyet-san') ? 'page' : null}">Duyệt sân</a>

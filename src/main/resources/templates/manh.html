@@ -38,6 +38,28 @@
   <span class="nhat nho" th:unless="${s.soDanhGia > 0}">Chưa có đánh giá</span>
 </span>
 
+<!-- Số liệu chung và biểu đồ cột doanh thu -->
+<section th:fragment="bieuDo(b)" class="the cot">
+  <h2>Doanh thu theo kỳ</h2>
+  <div class="bieu-do">
+    <div class="dinh so" th:text="${@dd.tien(b.lonNhat)}"></div>
+    <div class="cac-cot">
+      <div class="cot-bd" tabindex="0" role="img" th:each="c : ${b.cot}"
+           th:with="mt=|${c.nhan}: ${@dd.tien(c.doanhThu)}, ${c.soLuot} lượt đặt|" th:data-nhan="${mt}" th:aria-label="${mt}">
+        <i th:if="${c.doanhThu > 0}" th:style="|height:${c.doanhThu * 100 / b.lonNhat}%|"></i>
+      </div>
+    </div>
+    <div class="truc" th:classappend="${b.cot.size() > 14 ? 'day' : ''}" aria-hidden="true"><span th:each="c : ${b.cot}" th:text="${c.nhan}"></span></div>
+  </div>
+  <details>
+    <summary>Xem bảng số liệu</summary>
+    <div class="bang"><table>
+      <thead><tr><th>Kỳ</th><th class="phai">Doanh thu</th><th class="phai">Lượt đặt</th><th class="phai">Lượt hủy</th></tr></thead>
+      <tbody><tr th:each="c : ${b.cot}"><td th:text="${c.nhan}"></td><td class="phai so" th:text="${@dd.tien(c.doanhThu)}"></td><td class="phai so" th:text="${c.soLuot}"></td><td class="phai so" th:text="${c.soHuy}"></td></tr></tbody>
+    </table></div>
+  </details>
+</section>
+
 <!-- Thông tin một lượt đặt, dùng cho khách, quản trị viên và biên nhận -->
 <dl th:fragment="chiTietDat(d)" class="chi-tiet">
   <dt>Mã đặt sân</dt><dd class="so" th:text="${d.ma}"></dd>
