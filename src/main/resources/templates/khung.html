@@ -30,6 +30,7 @@
         <th:block th:case="'QUAN_TRI'">
           <a th:href="@{/quan-tri/duyet-san}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/quan-tri/duyet-san') ? 'page' : null}">Duyệt sân</a>
           <a th:href="@{/quan-tri/tai-khoan}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/quan-tri/tai-khoan') ? 'page' : null}">Tài khoản</a>
+          <a th:href="@{/quan-tri/giam-sat}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/quan-tri/gia') ? 'page' : null}">Giám sát</a>
         </th:block>
       </th:block>
     </nav>

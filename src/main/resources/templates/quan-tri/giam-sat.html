@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Giám sát hoạt động', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot">
+    <h1>Giám sát hoạt động</h1>
+    <nav class="loc" aria-label="Lọc hoạt động">
+      <a th:href="@{/quan-tri/giam-sat}" th:attrappend="aria-current=${loai == null and !chiLoi ? 'true' : null}">Tất cả</a>
+      <a th:each="l : ${cacLoai}" th:href="@{/quan-tri/giam-sat(loai=${l.name()})}" th:text="${l.nhan}" th:attrappend="aria-current=${l == loai ? 'true' : null}"></a>
+      <a th:href="@{/quan-tri/giam-sat(chiLoi=true)}" th:attrappend="aria-current=${chiLoi ? 'true' : null}">⚠ Chỉ giao dịch lỗi</a>
+    </nav>
+    <div class="the trong-rong" th:if="${ds.isEmpty()}">Không có dữ liệu giao dịch phù hợp.</div>
+    <ul class="dong-tg bang" th:unless="${ds.isEmpty()}">
+      <li th:each="k : ${ds}"><span class="nhat nho so" th:text="${@dd.luc(k.thoiGian)}"></span>
+        <span><span class="tt" th:classappend="${k.loi ? 'xau' : ''}" th:text="${k.loi ? '⚠ ' : ''} + ${k.loai.nhan}"></span> <span th:text="${k.noiDung}"></span> <span class="nhat nho" th:text="|(${k.nguoiThucHien})|"></span></span>
+        <a th:if="${k.datSanId}" th:href="@{/quan-tri/giao-dich/{id}(id=${k.datSanId})}">Giao dịch</a></li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

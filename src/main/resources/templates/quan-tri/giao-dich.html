@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Chi tiết giao dịch', ~{::main})}">
+<body>
+<main class="vua">
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot">
+    <p><a th:href="@{/quan-tri/giam-sat}">← Giám sát hoạt động</a></p>
+    <section class="the cot">
+      <div class="hai-dau"><h1 th:text="|Giao dịch ${d.ma}|"></h1><th:block th:replace="~{manh :: ttDat(${d.trangThai})}"></th:block></div>
+      <dl class="chi-tiet"><dt>Khách thuê</dt><dd th:text="|${d.khach.hoTen} · ${d.khach.email} · ${d.khach.soDienThoai ?: ''}|"></dd><dt>Chủ sân</dt><dd th:text="|${d.san.chuSan.hoTen} · ${d.san.chuSan.email} · ${d.san.chuSan.soDienThoai ?: ''}|"></dd></dl>
+      <dl th:replace="~{manh :: chiTietDat(${d})}"></dl>
+    </section>
+  </div>
+</main>
+</body>
+</html>

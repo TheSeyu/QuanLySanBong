@@ -6,6 +6,7 @@ import com.example.demo.Service.*;
 import java.nio.file.*;
 import java.util.List;
 import org.springframework.core.io.*;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,15 +22,17 @@ public class QuanTriController {
     private final TepService tep;
     private final SanBongRepository sanRepo;
     private final NguoiDungRepository nguoiRepo;
+    private final DatSanRepository datRepo;
     private final NhatKyRepository nhatKyRepo;
 
     public QuanTriController(SanBongService san, TaiKhoanService taiKhoan, TepService tep, SanBongRepository sanRepo,
-                             NguoiDungRepository nguoiRepo, NhatKyRepository nhatKyRepo) {
+                             NguoiDungRepository nguoiRepo, DatSanRepository datRepo, NhatKyRepository nhatKyRepo) {
         this.san = san;
         this.taiKhoan = taiKhoan;
         this.tep = tep;
         this.sanRepo = sanRepo;
         this.nguoiRepo = nguoiRepo;
+        this.datRepo = datRepo;
         this.nhatKyRepo = nhatKyRepo;
     }
 
@@ -99,5 +102,22 @@ public class QuanTriController {
         taiKhoan.xoa(id, toi);
         ra.addFlashAttribute("thanhCong", "Đã xóa tài khoản");
         return "redirect:/quan-tri/tai-khoan";
+    }
+
+    // ----- Giám sát -----
+
+    @GetMapping("/giam-sat")
+    public String giamSat(@RequestParam(required = false) LoaiNhatKy loai, @RequestParam(defaultValue = "false") boolean chiLoi, Model model) {
+        model.addAttribute("ds", nhatKyRepo.loc(loai, chiLoi, PageRequest.of(0, 100)));
+        model.addAttribute("loai", loai);
+        model.addAttribute("chiLoi", chiLoi);
+        model.addAttribute("cacLoai", LoaiNhatKy.values());
+        return "quan-tri/giam-sat";
+    }
+
+    @GetMapping("/giao-dich/{id}")
+    public String giaoDich(@PathVariable Long id, Model model) {
+        model.addAttribute("d", datRepo.chiTiet(id).orElseThrow(KhongTimThayException::new));
+        return "quan-tri/giao-dich";
     }
 }

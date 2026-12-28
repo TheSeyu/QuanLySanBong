@@ -16,7 +16,7 @@
     </section>
     <section class="cot"><h2>Lịch sử hoạt động</h2>
       <div class="the nhat" th:if="${nhatKy.isEmpty()}">Chưa có hoạt động nào.</div>
-      <ul class="dong-tg bang" th:unless="${nhatKy.isEmpty()}"><li th:each="k : ${nhatKy}"><span class="nhat nho so" th:text="${@dd.luc(k.thoiGian)}"></span><span th:text="${k.noiDung}"></span></li></ul></section>
+      <ul class="dong-tg bang" th:unless="${nhatKy.isEmpty()}"><li th:each="k : ${nhatKy}"><span class="nhat nho so" th:text="${@dd.luc(k.thoiGian)}"></span><span th:text="${k.noiDung}"></span><a th:if="${k.datSanId}" th:href="@{/quan-tri/giao-dich/{id}(id=${k.datSanId})}">Giao dịch</a></li></ul></section>
   </div>
 </main>
 </body>
