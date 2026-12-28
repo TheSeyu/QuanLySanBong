@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Đặt lại mật khẩu', ~{::main})}">
+<body>
+<main class="hep">
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <form class="the cot" th:action="@{/dat-lai-mat-khau}" method="post">
+    <h1>Đặt lại mật khẩu</h1>
+    <div class="truong"><label for="email">Email</label><input id="email" name="email" type="email" th:value="${email}" autocomplete="username" required></div>
+    <div class="truong"><label for="otp">Mã OTP (6 số)</label><input id="otp" name="otp" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required></div>
+    <div class="truong"><label for="matKhau">Mật khẩu mới (từ 6 ký tự)</label><input id="matKhau" name="matKhau" type="password" minlength="6" maxlength="64" autocomplete="new-password" required></div>
+    <button class="nut rong">Đặt lại mật khẩu</button>
+    <a th:href="@{/quen-mat-khau}">Gửi lại mã OTP</a>
+  </form>
+</main>
+</body>
+</html>

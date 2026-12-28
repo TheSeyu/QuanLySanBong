@@ -9,7 +9,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Đăng ký, kích hoạt và đăng nhập. */
+/** Đăng ký, đăng nhập, quên mật khẩu, hồ sơ và thông báo. */
 @Controller
 public class TaiKhoanController {
     private final TaiKhoanService taiKhoan;
@@ -64,6 +64,33 @@ public class TaiKhoanController {
     public String guiLai(@RequestParam String email, RedirectAttributes ra) {
         taiKhoan.guiLaiKichHoat(email);
         ra.addFlashAttribute("thanhCong", "Nếu email này đang chờ kích hoạt, liên kết mới đã được gửi.");
+        return "redirect:/dang-nhap";
+    }
+
+    @GetMapping("/quen-mat-khau")
+    public String quenMatKhau() { return "quen-mat-khau"; }
+
+    @PostMapping("/quen-mat-khau")
+    public String guiOtp(@RequestParam String email, RedirectAttributes ra) {
+        taiKhoan.guiOtp(email);
+        ra.addFlashAttribute("email", email);
+        ra.addFlashAttribute("thanhCong", "Mã OTP đã được gửi đến email của bạn, có hiệu lực trong 5 phút.");
+        return "redirect:/dat-lai-mat-khau";
+    }
+
+    @GetMapping("/dat-lai-mat-khau")
+    public String formDatLai() { return "dat-lai-mat-khau"; }
+
+    @PostMapping("/dat-lai-mat-khau")
+    public String datLai(@RequestParam String email, @RequestParam String otp, @RequestParam String matKhau, RedirectAttributes ra) {
+        try {
+            taiKhoan.datLaiMatKhau(email, otp, matKhau);
+        } catch (NghiepVuException e) {
+            ra.addFlashAttribute("email", email);
+            ra.addFlashAttribute("loi", e.getMessage());
+            return "redirect:/dat-lai-mat-khau";
+        }
+        ra.addFlashAttribute("thanhCong", "Đặt lại mật khẩu thành công, mời bạn đăng nhập.");
         return "redirect:/dang-nhap";
     }
 }

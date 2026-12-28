@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class TaiKhoanService {
     static final int SAI_TOI_DA = 5;
     static final Duration THOI_GIAN_KHOA = Duration.ofMinutes(15);
+    static final Duration HAN_OTP = Duration.ofMinutes(5);
     static final Duration HAN_KICH_HOAT = Duration.ofHours(24);
     static final Duration CHO_GUI_LAI = Duration.ofSeconds(60);
 
@@ -82,6 +83,38 @@ public class TaiKhoanService {
         if (n.getTrangThai() == TrangThaiTaiKhoan.CHO_XAC_THUC) n.setTrangThai(TrangThaiTaiKhoan.HOAT_DONG);
     }
 
+    // ----- Quên mật khẩu -----
+
+    public void guiOtp(String email) {
+        NguoiDung n = repo.khoaTheoEmail(chuanHoa(email))
+            .filter(x -> x.getTrangThai() == TrangThaiTaiKhoan.HOAT_DONG)
+            .orElseThrow(() -> new NghiepVuException("Địa chỉ email không hợp lệ"));
+        if (vuaGui(n, true)) throw new NghiepVuException("Mã OTP vừa được gửi, vui lòng chờ 1 phút rồi thử lại");
+        String otp = String.format("%06d", ngauNhien.nextInt(1_000_000));
+        luuMa(n, true, bam(n.getId() + ":" + otp), HAN_OTP);
+        thu.gui(n.getEmail(), "[FMS] Mã OTP đặt lại mật khẩu",
+            "Mã OTP của bạn là " + otp + ", có hiệu lực trong 5 phút. Không chia sẻ mã này cho bất kỳ ai.");
+    }
+
+    // Vẫn phải lưu số lần nhập sai khi ném lỗi
+    @Transactional(noRollbackFor = NghiepVuException.class)
+    public void datLaiMatKhau(String email, String otp, String matKhauMoi) {
+        kiemTraMatKhau(matKhauMoi);
+        NghiepVuException loi = new NghiepVuException("Mã OTP không hợp lệ");
+        NguoiDung n = repo.khoaTheoEmail(chuanHoa(email))
+            .filter(x -> x.getTrangThai() == TrangThaiTaiKhoan.HOAT_DONG).orElseThrow(() -> loi);
+        MaXacThuc m = maRepo.findTopByNguoiDungIdAndOtpOrderByIdDesc(n.getId(), true).orElseThrow(() -> loi);
+        if (m.isDaDung() || m.getSoLanThu() >= SAI_TOI_DA || !m.getHetHan().isAfter(bayGio())) throw loi;
+        if (!m.getMaBam().equals(bam(n.getId() + ":" + (otp == null ? "" : otp.trim())))) {
+            m.setSoLanThu(m.getSoLanThu() + 1);
+            throw loi;
+        }
+        m.setDaDung(true);
+        n.setMatKhau(encoder.encode(matKhauMoi));
+        xoaDemSai(n);
+        thongBao.ghi(LoaiNhatKy.TAI_KHOAN, n.getEmail(), "Đặt lại mật khẩu bằng OTP");
+    }
+
     private void luuMa(NguoiDung n, boolean otp, String maBam, Duration han) {
         MaXacThuc m = new MaXacThuc();
         m.setNguoiDung(n);
@@ -130,6 +163,11 @@ public class TaiKhoanService {
         n.setSoLanSai(0);
         n.setSaiLanDau(null);
         n.setKhoaDen(null);
+    }
+
+    private void kiemTraMatKhau(String mk) {
+        if (mk == null || mk.length() < 6) throw new NghiepVuException("Mật khẩu cần ít nhất 6 ký tự");
+        if (mk.length() > 64) throw new NghiepVuException("Mật khẩu tối đa 64 ký tự");
     }
 
     private LocalDateTime bayGio() { return LocalDateTime.now(dongHo); }

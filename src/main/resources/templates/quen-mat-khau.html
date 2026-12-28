@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Quên mật khẩu', ~{::main})}">
+<body>
+<main class="hep">
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <form class="the cot" th:action="@{/quen-mat-khau}" method="post">
+    <h1>Quên mật khẩu</h1>
+    <p>Nhập email đã đăng ký, hệ thống sẽ gửi mã OTP để bạn đặt mật khẩu mới.</p>
+    <div class="truong"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+    <button class="nut rong">Gửi mã OTP</button>
+    <a th:href="@{/dang-nhap}">Quay lại đăng nhập</a>
+  </form>
+</main>
+</body>
+</html>
