@@ -9,6 +9,7 @@ import org.springframework.web.servlet.config.annotation.*;
 
 @Configuration
 @EnableAsync
+@EnableScheduling
 public class WebConfig implements WebMvcConfigurer {
     private final TepService tep;
     private final NguoiDungInterceptor nguoiDung;

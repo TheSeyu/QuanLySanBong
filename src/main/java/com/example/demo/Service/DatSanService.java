@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class DatSanService {
     public static final Duration HAN_COC = Duration.ofMinutes(30);
+    static final Duration NHAC_TRUOC = Duration.ofHours(2);
+    private static final String HE_THONG = "Hệ thống";
 
     private final DatSanRepository repo;
     private final SanBongRepository sanRepo;
@@ -213,6 +215,49 @@ public class DatSanService {
         d.setThuDuLuc(bayGio());
         thongBao.gui(d.getKhach(), "Đã thanh toán đủ", "Chủ sân đã nhận đủ tiền cho " + moTa(d) + ". Biên nhận đã sẵn sàng.", "/bien-nhan/" + d.getId());
         thongBao.ghi(LoaiNhatKy.THANH_TOAN, chu.getEmail(), "Thu phần còn lại " + d.getMa(), d, d.getConLai(), false);
+    }
+
+    // ----- Hệ thống -----
+
+    @Transactional(readOnly = true)
+    public List<Long> canXuLyTuDong() {
+        return repo.canXuLy(DatSanRepository.GIU_CHO, LocalDate.now(dongHo).plusDays(1), bayGio());
+    }
+
+    /** Hủy lịch quá hạn, hoàn thành lịch đã đá xong và nhắc lịch sắp tới. */
+    public void xuLyTuDong(Long id) {
+        DatSan d = repo.khoa(id).orElse(null);
+        if (d == null) return;
+        LocalDateTime luc = bayGio();
+        switch (d.getTrangThai()) {
+            case CHO_XAC_NHAN -> {
+                if (!luc.isBefore(d.getBatDau())) tuHuy(d, "Chủ sân không xác nhận trước giờ bắt đầu", "/chu-san/dat-san");
+            }
+            case CHO_COC -> {
+                if (d.getBaoCocLuc() == null && !luc.isBefore(d.getHanCoc()))
+                    tuHuy(d, "Quá thời hạn thanh toán tiền cọc", "/chu-san/dat-san");
+            }
+            case DA_DAT_COC -> {
+                if (!luc.isBefore(d.getKetThuc())) {
+                    d.setTrangThai(TrangThaiDat.HOAN_THANH);
+                    thongBao.gui(d.getKhach(), "Mời bạn đánh giá sân", "Bạn vừa hoàn thành " + moTa(d) + ". Hãy để lại đánh giá nhé!", lienKet(d));
+                } else if (!d.isDaNhac() && luc.isBefore(d.getBatDau()) && !luc.isBefore(d.getBatDau().minus(NHAC_TRUOC))) {
+                    d.setDaNhac(true);
+                    thongBao.gui(d.getKhach(), "Sắp đến giờ đá", "Nhắc bạn: " + moTa(d) + ". Phần còn lại trả tại sân: "
+                        + DinhDang.tien(d.getConLai()) + ".", lienKet(d));
+                }
+            }
+            default -> { }
+        }
+    }
+
+    private void tuHuy(DatSan d, String lyDo, String lienKetChu) {
+        d.setTrangThai(TrangThaiDat.DA_HUY);
+        d.setLyDo(lyDo);
+        String nd = "Lịch " + moTa(d) + " đã tự động hủy. Lý do: " + lyDo + ".";
+        thongBao.gui(d.getKhach(), "Lịch đặt sân đã tự hủy", nd, lienKet(d));
+        thongBao.gui(d.getSan().getChuSan(), "Lịch đặt sân đã tự hủy", nd, lienKetChu);
+        thongBao.ghi(LoaiNhatKy.HUY_SAN, HE_THONG, "Tự hủy " + moTa(d) + ": " + lyDo, d, null, false);
     }
 
     // ----- Dùng chung -----
