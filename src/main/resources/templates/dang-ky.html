@@ -1,13 +1,25 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Đăng ký</title></head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Đăng ký', ~{::main})}">
 <body>
-  <h1>Đăng ký</h1>
-  <p th:if="${param.trung}">Tên đăng nhập đã tồn tại</p>
-  <form th:action="@{/dang-ky}" method="post">
-    <input name="username" placeholder="Tên đăng nhập" required>
-    <input name="password" type="password" placeholder="Mật khẩu" minlength="6" required>
-    <button>Đăng ký</button>
+<main class="hep">
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <form class="the cot" th:action="@{/dang-ky}" th:object="${form}" method="post" novalidate>
+    <h1>Đăng ký</h1>
+    <fieldset>
+      <legend class="nhan">Bạn là</legend>
+      <div class="hang">
+        <label class="chon"><input type="radio" name="vaiTro" value="KHACH_THUE" th:checked="*{vaiTro == null or vaiTro.name() == 'KHACH_THUE'}"> Khách thuê</label>
+        <label class="chon"><input type="radio" name="vaiTro" value="CHU_SAN" th:checked="*{vaiTro != null and vaiTro.name() == 'CHU_SAN'}"> Chủ sân</label>
+      </div>
+    </fieldset>
+    <div class="truong"><label for="hoTen">Họ và tên</label><input th:field="*{hoTen}" autocomplete="name"><p class="loi-truong" th:if="${#fields.hasErrors('hoTen')}" th:text="${#fields.errors('hoTen')[0]}"></p></div>
+    <div class="truong"><label for="email">Email</label><input th:field="*{email}" type="email" autocomplete="email"><p class="loi-truong" th:if="${#fields.hasErrors('email')}" th:text="${#fields.errors('email')[0]}"></p></div>
+    <div class="truong"><label for="soDienThoai">Số điện thoại</label><input th:field="*{soDienThoai}" type="tel" autocomplete="tel"><p class="loi-truong" th:if="${#fields.hasErrors('soDienThoai')}" th:text="${#fields.errors('soDienThoai')[0]}"></p></div>
+    <div class="truong"><label for="matKhau">Mật khẩu (từ 6 ký tự)</label><input id="matKhau" name="matKhau" type="password" autocomplete="new-password"><p class="loi-truong" th:if="${#fields.hasErrors('matKhau')}" th:text="${#fields.errors('matKhau')[0]}"></p></div>
+    <div class="truong"><label for="nhapLai">Nhập lại mật khẩu</label><input id="nhapLai" name="nhapLai" type="password" autocomplete="new-password"><p class="loi-truong" th:if="${#fields.hasErrors('nhapLai')}" th:text="${#fields.errors('nhapLai')[0]}"></p></div>
+    <button class="nut rong">Đăng ký</button>
+    <p>Đã có tài khoản? <a th:href="@{/dang-nhap}">Đăng nhập</a></p>
   </form>
+</main>
 </body>
 </html>

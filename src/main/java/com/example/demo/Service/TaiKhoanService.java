@@ -1,0 +1,136 @@
+package com.example.demo.Service;
+
+import com.example.demo.Entity.*;
+import com.example.demo.Form.*;
+import com.example.demo.Repository.*;
+import java.nio.charset.StandardCharsets;
+import java.security.*;
+import java.time.*;
+import java.util.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class TaiKhoanService {
+    static final int SAI_TOI_DA = 5;
+    static final Duration THOI_GIAN_KHOA = Duration.ofMinutes(15);
+    static final Duration HAN_KICH_HOAT = Duration.ofHours(24);
+    static final Duration CHO_GUI_LAI = Duration.ofSeconds(60);
+
+    private final NguoiDungRepository repo;
+    private final MaXacThucRepository maRepo;
+    private final PasswordEncoder encoder;
+    private final ThuService thu;
+    private final ThongBaoService thongBao;
+    private final Clock dongHo;
+    private final String diaChiWeb;
+    private final SecureRandom ngauNhien = new SecureRandom();
+
+    public TaiKhoanService(NguoiDungRepository repo, MaXacThucRepository maRepo, PasswordEncoder encoder,
+                           ThuService thu, ThongBaoService thongBao, Clock dongHo,
+                           @Value("${app.dia-chi-web}") String diaChiWeb) {
+        this.repo = repo;
+        this.maRepo = maRepo;
+        this.encoder = encoder;
+        this.thu = thu;
+        this.thongBao = thongBao;
+        this.dongHo = dongHo;
+        this.diaChiWeb = diaChiWeb;
+    }
+
+    public static String chuanHoa(String email) { return email == null ? "" : email.trim().toLowerCase(Locale.ROOT); }
+
+    // ----- Đăng ký và kích hoạt -----
+
+    public boolean emailDaDung(String email) { return repo.existsByEmail(chuanHoa(email)); }
+
+    public void dangKy(DangKyForm f) {
+        // Người dùng chỉ được tự chọn khách thuê hoặc chủ sân
+        VaiTro vaiTro = f.getVaiTro() == VaiTro.CHU_SAN ? VaiTro.CHU_SAN : VaiTro.KHACH_THUE;
+        NguoiDung n = repo.saveAndFlush(new NguoiDung(chuanHoa(f.getEmail()), encoder.encode(f.getMatKhau()), f.getHoTen(),
+            f.getSoDienThoai(), vaiTro, TrangThaiTaiKhoan.CHO_XAC_THUC, bayGio()));
+        guiLienKetKichHoat(n);
+        thongBao.ghi(LoaiNhatKy.TAI_KHOAN, n.getEmail(), "Đăng ký tài khoản " + vaiTro.getNhan());
+    }
+
+    private void guiLienKetKichHoat(NguoiDung n) {
+        byte[] b = new byte[32];
+        ngauNhien.nextBytes(b);
+        String ma = HexFormat.of().formatHex(b);
+        luuMa(n, false, bam(ma), HAN_KICH_HOAT);
+        thu.gui(n.getEmail(), "[FMS] Kích hoạt tài khoản", "Chào " + n.getHoTen()
+            + ",\n\nMở liên kết sau để kích hoạt tài khoản (có hiệu lực 24 giờ):\n" + diaChiWeb + "/kich-hoat?ma=" + ma);
+    }
+
+    /** Không báo email có tồn tại hay không. */
+    public void guiLaiKichHoat(String email) {
+        repo.khoaTheoEmail(chuanHoa(email))
+            .filter(n -> n.getTrangThai() == TrangThaiTaiKhoan.CHO_XAC_THUC)
+            .filter(n -> !vuaGui(n, false))
+            .ifPresent(this::guiLienKetKichHoat);
+    }
+
+    public void kichHoat(String ma) {
+        MaXacThuc m = maRepo.findByMaBamAndOtpFalse(bam(ma))
+            .filter(x -> !x.isDaDung() && x.getHetHan().isAfter(bayGio()))
+            .orElseThrow(() -> new NghiepVuException("Liên kết kích hoạt không hợp lệ hoặc đã hết hạn"));
+        m.setDaDung(true);
+        NguoiDung n = m.getNguoiDung();
+        if (n.getTrangThai() == TrangThaiTaiKhoan.CHO_XAC_THUC) n.setTrangThai(TrangThaiTaiKhoan.HOAT_DONG);
+    }
+
+    private void luuMa(NguoiDung n, boolean otp, String maBam, Duration han) {
+        MaXacThuc m = new MaXacThuc();
+        m.setNguoiDung(n);
+        m.setOtp(otp);
+        m.setMaBam(maBam);
+        m.setNgayTao(bayGio());
+        m.setHetHan(bayGio().plus(han));
+        maRepo.save(m);
+    }
+
+    private boolean vuaGui(NguoiDung n, boolean otp) {
+        return maRepo.findTopByNguoiDungIdAndOtpOrderByIdDesc(n.getId(), otp)
+            .filter(m -> m.getNgayTao().plus(CHO_GUI_LAI).isAfter(bayGio())).isPresent();
+    }
+
+    private static String bam(String s) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // ----- Đăng nhập -----
+
+    /** Sai 5 lần liên tiếp trong 15 phút thì khóa tạm 15 phút. */
+    public void dangNhapSai(String email) {
+        repo.khoaTheoEmail(chuanHoa(email)).ifPresent(n -> {
+            LocalDateTime luc = bayGio();
+            if (n.getSaiLanDau() == null || n.getSaiLanDau().plus(THOI_GIAN_KHOA).isBefore(luc)) {
+                n.setSoLanSai(0);
+                n.setSaiLanDau(luc);
+            }
+            n.setSoLanSai(n.getSoLanSai() + 1);
+            if (n.getSoLanSai() >= SAI_TOI_DA) {
+                xoaDemSai(n);
+                n.setKhoaDen(luc.plus(THOI_GIAN_KHOA));
+                thongBao.ghi(LoaiNhatKy.TAI_KHOAN, n.getEmail(), "Khóa tạm 15 phút do đăng nhập sai 5 lần", null, null, true);
+            }
+        });
+    }
+
+    public void dangNhapDung(String email) { repo.khoaTheoEmail(chuanHoa(email)).ifPresent(this::xoaDemSai); }
+
+    private void xoaDemSai(NguoiDung n) {
+        n.setSoLanSai(0);
+        n.setSaiLanDau(null);
+        n.setKhoaDen(null);
+    }
+
+    private LocalDateTime bayGio() { return LocalDateTime.now(dongHo); }
+}

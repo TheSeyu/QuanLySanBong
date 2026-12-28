@@ -1,0 +1,69 @@
+package com.example.demo.Controller;
+
+import com.example.demo.Form.*;
+import com.example.demo.Service.*;
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/** Đăng ký, kích hoạt và đăng nhập. */
+@Controller
+public class TaiKhoanController {
+    private final TaiKhoanService taiKhoan;
+
+    public TaiKhoanController(TaiKhoanService taiKhoan) {
+        this.taiKhoan = taiKhoan;
+    }
+
+    @GetMapping("/dang-nhap")
+    public String dangNhap(@RequestParam(required = false) String loi, Model model) {
+        String thongBao = loi == null ? null : switch (loi) {
+            case "chua-kich-hoat" -> "Tài khoản chưa kích hoạt. Hãy mở liên kết trong email, hoặc yêu cầu gửi lại bên dưới.";
+            case "da-khoa" -> "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.";
+            case "khoa-tam" -> "Tài khoản tạm khóa 15 phút do đăng nhập sai nhiều lần.";
+            default -> "Email và/hoặc mật khẩu chưa đúng";
+        };
+        if (thongBao != null) model.addAttribute("loi", thongBao);
+        model.addAttribute("chuaKichHoat", "chua-kich-hoat".equals(loi));
+        return "dang-nhap";
+    }
+
+    @GetMapping("/dang-ky")
+    public String formDangKy(Model model) {
+        model.addAttribute("form", new DangKyForm());
+        return "dang-ky";
+    }
+
+    @PostMapping("/dang-ky")
+    public String dangKy(@Valid @ModelAttribute("form") DangKyForm form, BindingResult kq, RedirectAttributes ra) {
+        if (form.getMatKhau() != null && !form.getMatKhau().equals(form.getNhapLai()))
+            kq.rejectValue("nhapLai", "", "Mật khẩu nhập lại không khớp");
+        if (!kq.hasFieldErrors("email") && taiKhoan.emailDaDung(form.getEmail()))
+            kq.rejectValue("email", "", "Email đã được sử dụng");
+        if (kq.hasErrors()) return "dang-ky";
+        taiKhoan.dangKy(form);
+        ra.addFlashAttribute("thanhCong", "Đăng ký thành công. Hãy mở liên kết kích hoạt đã gửi đến email của bạn.");
+        return "redirect:/dang-nhap";
+    }
+
+    @GetMapping("/kich-hoat")
+    public String kichHoat(@RequestParam String ma, RedirectAttributes ra) {
+        try {
+            taiKhoan.kichHoat(ma);
+            ra.addFlashAttribute("thanhCong", "Kích hoạt thành công, mời bạn đăng nhập.");
+        } catch (NghiepVuException e) {
+            ra.addFlashAttribute("loi", e.getMessage());
+        }
+        return "redirect:/dang-nhap";
+    }
+
+    @PostMapping("/gui-lai-kich-hoat")
+    public String guiLai(@RequestParam String email, RedirectAttributes ra) {
+        taiKhoan.guiLaiKichHoat(email);
+        ra.addFlashAttribute("thanhCong", "Nếu email này đang chờ kích hoạt, liên kết mới đã được gửi.");
+        return "redirect:/dang-nhap";
+    }
+}

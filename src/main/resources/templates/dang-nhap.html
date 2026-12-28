@@ -1,15 +1,27 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Đăng nhập</title></head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Đăng nhập', ~{::main})}">
 <body>
-  <h1>Đăng nhập</h1>
-  <p th:if="${param.error}">Sai tên đăng nhập hoặc mật khẩu</p>
-  <p th:if="${param.moi}">Đăng ký thành công, mời đăng nhập</p>
-  <form th:action="@{/dang-nhap}" method="post">
-    <input name="username" placeholder="Tên đăng nhập" required>
-    <input name="password" type="password" placeholder="Mật khẩu" required>
-    <button>Đăng nhập</button>
-  </form>
-  <a th:href="@{/dang-ky}">Đăng ký tài khoản khách</a>
+<main class="hep">
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="the cot">
+    <h1>Đăng nhập</h1>
+    <form class="cot" th:action="@{/dang-nhap}" method="post">
+      <div class="truong"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required autofocus></div>
+      <div class="truong"><label for="matKhau">Mật khẩu</label><input id="matKhau" name="matKhau" type="password" autocomplete="current-password" required></div>
+      <div class="hai-dau">
+        <label class="chon"><input type="checkbox" name="ghiNho"> Ghi nhớ đăng nhập</label>
+      </div>
+      <button class="nut rong">Đăng nhập</button>
+    </form>
+    <p>Chưa có tài khoản? <a th:href="@{/dang-ky}">Đăng ký</a></p>
+    <details th:open="${chuaKichHoat}">
+      <summary>Gửi lại email kích hoạt</summary>
+      <form class="cot" th:action="@{/gui-lai-kich-hoat}" method="post">
+        <div class="truong"><label for="emailGuiLai">Email đã đăng ký</label><input id="emailGuiLai" name="email" type="email" required></div>
+        <button class="nut phu">Gửi lại</button>
+      </form>
+    </details>
+  </div>
+</main>
 </body>
 </html>
