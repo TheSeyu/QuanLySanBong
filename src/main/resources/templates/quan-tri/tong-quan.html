@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Báo cáo tổng quan', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot-thua">
+    <div class="hai-dau"><h1>Báo cáo tổng quan</h1>
+      <div class="hang khong-in"><a class="nut phu" th:href="@{/quan-tri/bao-cao.xlsx(tu=${tu}, den=${den})}">Xuất Excel</a><button type="button" class="nut phu" data-in>Xuất PDF</button></div></div>
+    <form class="hang khong-in" method="get" th:action="@{/quan-tri/tong-quan}">
+      <label for="tu">Từ ngày</label><input id="tu" name="tu" type="date" style="width:auto" th:value="${tu}"><label for="den">Đến ngày</label><input id="den" name="den" type="date" style="width:auto" th:value="${den}"><button class="nut">Xem</button></form>
+    <p class="bao luu-y khong-in" style="margin:0" th:if="${choDuyet > 0}">◷ Có <span th:text="${choDuyet}"></span> sân đang chờ duyệt. <a th:href="@{/quan-tri/duyet-san}">Xem danh sách</a></p>
+    <p class="so" th:text="|Số liệu từ ${@dd.ngay(tu)} đến ${@dd.ngay(den)}|"></p>
+    <div class="so-lieu">
+      <div><b class="so" th:text="${@dd.tien(b.doanhThu)}"></b>Doanh thu qua hệ thống</div>
+      <div><b class="so" th:text="${b.soLuot}"></b>Lượt đặt sân</div>
+      <div><b class="so" th:text="|${b.tyLeHuy}%|"></b>Tỷ lệ hủy</div>
+      <div><b class="so" th:text="${tongNguoiDung}"></b><span th:text="|Người dùng (${nguoiDungMoi} mới trong kỳ)|"></span></div>
+      <div><b class="so" th:text="${soSan}"></b>Sân đang hoạt động</div>
+    </div>
+    <div class="the trong-rong" th:if="${b.trong}">Không có dữ liệu trong khoảng thời gian này.</div>
+    <section th:unless="${b.trong}" th:insert="~{manh :: bieuDo(${b})}"></section>
+  </div>
+</main>
+</body>
+</html>

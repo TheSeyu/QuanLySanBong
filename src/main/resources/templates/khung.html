@@ -28,6 +28,7 @@
           <a th:href="@{/chu-san/bao-cao}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/chu-san/bao-cao') ? 'page' : null}">Doanh thu</a>
         </th:block>
         <th:block th:case="'QUAN_TRI'">
+          <a th:href="@{/quan-tri/tong-quan}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/quan-tri/tong-quan') ? 'page' : null}">Tổng quan</a>
           <a th:href="@{/quan-tri/duyet-san}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/quan-tri/duyet-san') ? 'page' : null}">Duyệt sân</a>
           <a th:href="@{/quan-tri/tai-khoan}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/quan-tri/tai-khoan') ? 'page' : null}">Tài khoản</a>
           <a th:href="@{/quan-tri/giam-sat}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/quan-tri/gia') ? 'page' : null}">Giám sát</a>

@@ -4,37 +4,81 @@ import com.example.demo.Entity.*;
 import com.example.demo.Repository.*;
 import com.example.demo.Service.*;
 import java.nio.file.*;
+import java.time.*;
 import java.util.List;
 import org.springframework.core.io.*;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Chức năng của quản trị viên. */
+/** Chức năng của quản trị viên: duyệt sân, tài khoản, giám sát và báo cáo tổng quan. */
 @Controller
 @RequestMapping("/quan-tri")
 public class QuanTriController {
     private final SanBongService san;
     private final TaiKhoanService taiKhoan;
+    private final BaoCaoService baoCao;
     private final TepService tep;
     private final SanBongRepository sanRepo;
     private final NguoiDungRepository nguoiRepo;
     private final DatSanRepository datRepo;
     private final NhatKyRepository nhatKyRepo;
+    private final Clock dongHo;
 
-    public QuanTriController(SanBongService san, TaiKhoanService taiKhoan, TepService tep, SanBongRepository sanRepo,
-                             NguoiDungRepository nguoiRepo, DatSanRepository datRepo, NhatKyRepository nhatKyRepo) {
+    public QuanTriController(SanBongService san, TaiKhoanService taiKhoan, BaoCaoService baoCao, TepService tep,
+                             SanBongRepository sanRepo, NguoiDungRepository nguoiRepo, DatSanRepository datRepo,
+                             NhatKyRepository nhatKyRepo, Clock dongHo) {
         this.san = san;
         this.taiKhoan = taiKhoan;
+        this.baoCao = baoCao;
         this.tep = tep;
         this.sanRepo = sanRepo;
         this.nguoiRepo = nguoiRepo;
         this.datRepo = datRepo;
         this.nhatKyRepo = nhatKyRepo;
+        this.dongHo = dongHo;
     }
+
+    // ----- Báo cáo tổng quan -----
+
+    @GetMapping("/tong-quan")
+    public String tongQuan(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tu,
+                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate den, Model model) {
+        LocalDate[] k = khoang(tu, den);
+        model.addAttribute("tu", k[0]);
+        model.addAttribute("den", k[1]);
+        model.addAttribute("b", baoCao.toanHeThong(k[0], k[1]));
+        model.addAttribute("tongNguoiDung", nguoiRepo.demTatCa());
+        model.addAttribute("nguoiDungMoi", demMoi(k));
+        model.addAttribute("soSan", sanRepo.countByTrangThai(TrangThaiSan.HOAT_DONG));
+        model.addAttribute("choDuyet", sanRepo.countByTrangThai(TrangThaiSan.CHO_DUYET));
+        return "quan-tri/tong-quan";
+    }
+
+    @GetMapping("/bao-cao.xlsx")
+    public ResponseEntity<byte[]> excel(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tu,
+                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate den) {
+        LocalDate[] k = khoang(tu, den);
+        byte[] b = baoCao.excel(baoCao.toanHeThong(k[0], k[1]), k[0], k[1], nguoiRepo.demTatCa(), demMoi(k));
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"bao-cao-" + k[0] + "-den-" + k[1] + ".xlsx\"")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")).body(b);
+    }
+
+    /** Mặc định là tháng hiện tại. */
+    private LocalDate[] khoang(LocalDate tu, LocalDate den) {
+        LocalDate nay = LocalDate.now(dongHo);
+        LocalDate a = tu == null ? nay.withDayOfMonth(1) : tu, b = den == null ? nay : den;
+        if (a.isAfter(b)) throw new NghiepVuException("Từ ngày phải trước hoặc bằng đến ngày");
+        if (a.plusYears(5).isBefore(b)) throw new NghiepVuException("Chỉ xem được tối đa 5 năm mỗi lần");
+        return new LocalDate[] {a, b};
+    }
+
+    private long demMoi(LocalDate[] k) { return nguoiRepo.demMoi(k[0].atStartOfDay(), k[1].plusDays(1).atStartOfDay()); }
 
     // ----- Duyệt sân -----
 

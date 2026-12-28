@@ -2,8 +2,11 @@ package com.example.demo.Service;
 
 import com.example.demo.Entity.*;
 import com.example.demo.Repository.DatSanRepository;
+import java.io.*;
 import java.time.*;
 import java.util.*;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,6 +63,20 @@ public class BaoCaoService {
         return tinh(chuSanId, cot);
     }
 
+    /** Báo cáo toàn hệ thống: tối đa 31 ngày thì chia theo ngày, dài hơn thì chia theo tháng. */
+    public BaoCao toanHeThong(LocalDate tu, LocalDate den) {
+        List<Cot> cot = new ArrayList<>();
+        if (tu.plusDays(31).isAfter(den)) {
+            for (LocalDate d = tu; !d.isAfter(den); d = d.plusDays(1)) cot.add(khoang(ngan(d), d, d.plusDays(1)));
+        } else {
+            for (LocalDate d = tu; !d.isAfter(den); d = d.withDayOfMonth(1).plusMonths(1)) {
+                LocalDate het = d.withDayOfMonth(1).plusMonths(1);
+                cot.add(khoang(d.getMonthValue() + "/" + d.getYear(), d, het.isAfter(den) ? den.plusDays(1) : het));
+            }
+        }
+        return tinh(null, cot);
+    }
+
     private static String ngan(LocalDate d) { return String.format("%02d/%02d", d.getDayOfMonth(), d.getMonthValue()); }
 
     private static Cot khoang(String nhan, LocalDate tu, LocalDate den) {
@@ -85,4 +102,41 @@ public class BaoCaoService {
     }
 
     private static boolean trong(LocalDateTime t, Cot c) { return t != null && !t.isBefore(c.tu()) && t.isBefore(c.den()); }
+
+    public byte[] excel(BaoCao b, LocalDate tu, LocalDate den, long tongNguoiDung, long nguoiDungMoi) {
+        try (Workbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            CellStyle dam = wb.createCellStyle(), tien = wb.createCellStyle();
+            Font f = wb.createFont();
+            f.setBold(true);
+            dam.setFont(f);
+            tien.setDataFormat(wb.createDataFormat().getFormat("#,##0"));
+
+            Sheet s = wb.createSheet("Tổng quan");
+            dong(s, 0, dam, tien, "BÁO CÁO TỔNG QUAN HỆ THỐNG QUẢN LÝ SÂN BÓNG");
+            dong(s, 1, null, tien, "Từ ngày", DinhDang.ngay(tu), "Đến ngày", DinhDang.ngay(den));
+            dong(s, 3, null, tien, "Tổng người dùng", tongNguoiDung);
+            dong(s, 4, null, tien, "Người dùng mới trong kỳ", nguoiDungMoi);
+            dong(s, 5, null, tien, "Số lượt đặt sân", (long) b.getSoLuot());
+            dong(s, 6, null, tien, "Số lượt hủy", (long) b.getSoHuy());
+            dong(s, 7, null, tien, "Doanh thu (VNĐ)", b.getDoanhThu());
+            dong(s, 9, dam, tien, "Kỳ", "Doanh thu (VNĐ)", "Lượt đặt", "Lượt hủy");
+            int i = 10;
+            for (Cot c : b.cot()) dong(s, i++, null, tien, c.nhan(), c.doanhThu(), (long) c.soLuot(), (long) c.soHuy());
+            s.setColumnWidth(0, 28 * 256);
+            for (int k = 1; k < 4; k++) s.setColumnWidth(k, 18 * 256);
+            wb.write(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void dong(Sheet s, int so, CellStyle kieu, CellStyle kieuSo, Object... o) {
+        Row r = s.createRow(so);
+        for (int i = 0; i < o.length; i++) {
+            Cell c = r.createCell(i);
+            if (o[i] instanceof Long n) { c.setCellValue(n); c.setCellStyle(kieuSo); }
+            else { c.setCellValue(String.valueOf(o[i])); if (kieu != null) c.setCellStyle(kieu); }
+        }
+    }
 }
