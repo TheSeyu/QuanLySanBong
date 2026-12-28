@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Yêu cầu đặt sân', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot">
+    <h1>Yêu cầu đặt sân</h1>
+    <nav class="loc" aria-label="Lọc theo trạng thái">
+      <a th:href="@{/chu-san/dat-san}" th:attrappend="aria-current=${chon == null ? 'true' : null}" th:text="|Tất cả (${tongSo})|"></a>
+      <a th:each="t : ${cacTrangThai}" th:href="@{/chu-san/dat-san(trangThai=${t.name()})}" th:attrappend="aria-current=${chon == t ? 'true' : null}" th:text="|${t.nhan} (${demTheoTrangThai.getOrDefault(t.name(), 0)})|"></a>
+    </nav>
+    <div class="the trong-rong" th:if="${ds.isEmpty()}" th:text="${chon != null and chon.name() == 'CHO_XAC_NHAN' ? 'Không có yêu cầu nào đang chờ xác nhận' : 'Không có lịch đặt nào'}"></div>
+    <article class="the the-dat" th:each="d : ${ds}">
+      <div class="cot" style="gap:4px">
+        <div class="hang"><h2 th:text="${d.san.ten}"></h2><th:block th:replace="~{manh :: ttDat(${d.trangThai})}"></th:block></div>
+        <p class="so" th:text="|${@dd.khung(d.phutBatDau, d.phutKetThuc)}, ${@dd.thu(d.ngay)} ${@dd.ngay(d.ngay)}|"></p>
+        <p th:text="|${d.khach.hoTen}${d.khach.soDienThoai != null ? ' · ' + d.khach.soDienThoai : ''}${d.soNguoi != null ? ' · ' + d.soNguoi + ' người' : ''}|"></p>
+        <p class="nho" th:if="${d.ghiChu}" th:text="|Ghi chú: ${d.ghiChu}|"></p>
+        <p class="nho" th:if="${d.lyDo}" th:text="|Lý do: ${d.lyDo}|"></p>
+        <p class="nhat nho so" th:text="|${d.ma} · ${@dd.tien(d.tongTien)} · cọc ${@dd.tien(d.tienCoc)} · đặt lúc ${@dd.luc(d.ngayTao)}|"></p>
+      </div>
+      <div class="cot" th:if="${d.trangThai.name() == 'CHO_XAC_NHAN'}">
+        <form th:action="@{/chu-san/dat-san/{id}/xac-nhan(id=${d.id})}" method="post"><button class="nut rong">Xác nhận</button></form>
+        <details><summary>Từ chối</summary>
+          <form class="cot" th:action="@{/chu-san/dat-san/{id}/tu-choi(id=${d.id})}" method="post">
+            <div class="truong"><label th:for="|lyDo${d.id}|">Lý do từ chối</label><input th:id="|lyDo${d.id}|" name="lyDo" maxlength="500" required></div><button class="nut nguy">Từ chối yêu cầu</button></form></details>
+      </div>
+    </article>
+  </div>
+</main>
+</body>
+</html>

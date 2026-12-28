@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Lịch sử đặt sân', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot">
+    <h1>Lịch sử đặt sân</h1>
+    <div class="the trong-rong" th:if="${ds.isEmpty()}"><h2>Bạn chưa đặt sân nào</h2><p><a th:href="@{/}">Tìm sân trống</a></p></div>
+    <article class="the the-dat" th:each="d : ${ds}">
+      <div>
+        <h2 th:text="${d.san.ten}"></h2>
+        <p class="so" th:text="|${@dd.khung(d.phutBatDau, d.phutKetThuc)}, ${@dd.thu(d.ngay)} ${@dd.ngay(d.ngay)}|"></p>
+        <p class="nhat nho so" th:text="|${d.ma} · ${@dd.tien(d.tongTien)} · cọc ${@dd.tien(d.tienCoc)}|"></p>
+      </div>
+      <div class="hang">
+        <th:block th:replace="~{manh :: ttDat(${d.trangThai})}"></th:block>
+        <a class="nut be phu" th:href="@{/khach/dat-san/{id}(id=${d.id})}">Xem chi tiết</a>
+      </div>
+    </article>
+  </div>
+</main>
+</body>
+</html>

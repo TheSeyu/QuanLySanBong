@@ -36,6 +36,17 @@
         </fieldset>
       </div>
 
+      <th:block th:if="${toi != null and toi.vaiTro.name() == 'KHACH_THUE'}">
+        <div class="luoi-form">
+          <div class="truong"><label for="soNguoi">Số người (không bắt buộc)</label><input id="soNguoi" name="soNguoi" type="number" min="1" max="100"></div>
+        </div>
+        <div class="truong"><label for="ghiChu">Ghi chú (không bắt buộc)</label><textarea id="ghiChu" name="ghiChu" maxlength="500"></textarea></div>
+        <div class="hai-dau tom-tat"><p id="tom-tat" class="so" aria-live="polite" style="white-space:normal">Chưa chọn khung giờ</p><button class="nut">Đặt sân</button></div>
+      </th:block>
+      <div class="hai-dau tom-tat" th:if="${toi == null}">
+        <p id="tom-tat" aria-live="polite">Chưa chọn khung giờ</p>
+        <a class="nut" th:href="@{/san/{id}/dat(id=${san.id}, ngay=${ngay})}">Đăng nhập để đặt sân</a>
+      </div>
     </form>
 
     <aside class="cot">

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Chi tiết đặt sân', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <p style="margin-bottom:14px"><a th:href="@{/khach/lich-su}">← Lịch sử đặt sân</a></p>
+  <div class="doi">
+    <div class="cot">
+      <p class="bao luu-y" style="margin:0" th:if="${d.trangThai.name() == 'CHO_XAC_NHAN'}">◷ Khung giờ đang được giữ cho bạn. Chủ sân sẽ xác nhận trước khi bạn chuyển cọc.</p>
+
+      <section class="the cot">
+        <div class="hai-dau"><h2>Thông tin đặt sân</h2><th:block th:replace="~{manh :: ttDat(${d.trangThai})}"></th:block></div>
+        <dl th:replace="~{manh :: chiTietDat(${d})}"></dl>
+      </section>
+    </div>
+    <aside class="cot">
+      <section class="the cot">
+        <h2>Liên hệ chủ sân</h2>
+        <p th:text="${d.san.chuSan.hoTen}"></p>
+        <p th:if="${d.san.chuSan.soDienThoai}"><a class="so" th:href="|tel:${d.san.chuSan.soDienThoai}|" th:text="${d.san.chuSan.soDienThoai}"></a></p>
+      </section>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

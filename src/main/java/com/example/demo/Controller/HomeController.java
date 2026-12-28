@@ -57,6 +57,12 @@ public class HomeController {
         return "san-chi-tiet :: lich";
     }
 
+    /** Trang này cần đăng nhập, nhờ vậy khách được đưa về đúng sân đang xem sau khi đăng nhập. */
+    @GetMapping("/san/{id}/dat")
+    public String canDangNhap(@PathVariable Long id, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ngay) {
+        return "redirect:/san/" + id + "?ngay=" + ngay;
+    }
+
     private void napLich(Long id, LocalDate ngay, Model model) {
         SanBong s = san.congKhai(id);
         LocalDate homNay = LocalDate.now(dongHo), cuoi = homNay.plusDays(SanBongService.DAT_TRUOC_TOI_DA);

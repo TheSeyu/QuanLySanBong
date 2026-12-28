@@ -7,6 +7,15 @@
   <div class="bao hong" role="alert" th:if="${loi}" th:text="|⚠ ${loi}|"></div>
 </th:block>
 
+<!-- Trạng thái đặt sân -->
+<th:block th:fragment="ttDat(tt)" th:switch="${tt.name()}">
+  <span th:case="'CHO_XAC_NHAN'" class="tt cho" th:text="|◷ ${tt.nhan}|"></span>
+  <span th:case="'CHO_COC'" class="tt cho" th:text="|₫ ${tt.nhan}|"></span>
+  <span th:case="'DA_DAT_COC'" class="tt tot" th:text="|✓ ${tt.nhan}|"></span>
+  <span th:case="'HOAN_THANH'" class="tt xong" th:text="|★ ${tt.nhan}|"></span>
+  <span th:case="*" class="tt xau" th:text="|✕ ${tt.nhan}|"></span>
+</th:block>
+
 <th:block th:fragment="ttSan(s)" th:switch="${s.trangThai.name()}">
   <span th:case="'HOAT_DONG'" class="tt" th:classappend="${s.dangMo ? 'tot' : ''}" th:text="${s.dangMo ? '✓ Đang hoạt động' : '⏸ Tạm đóng'}"></span>
   <span th:case="'CHO_DUYET'" class="tt cho">◷ Chờ duyệt</span>
@@ -24,5 +33,19 @@
   </svg>
 </th:block>
 
+<!-- Thông tin một lượt đặt, dùng cho khách, quản trị viên và biên nhận -->
+<dl th:fragment="chiTietDat(d)" class="chi-tiet">
+  <dt>Mã đặt sân</dt><dd class="so" th:text="${d.ma}"></dd>
+  <dt>Sân</dt><dd th:text="|${d.san.ten} (${d.san.loaiSan} người)|"></dd>
+  <dt>Địa chỉ</dt><dd th:text="${d.san.diaChi}"></dd>
+  <dt>Thời gian</dt><dd th:text="|${@dd.khung(d.phutBatDau, d.phutKetThuc)}, ${@dd.thu(d.ngay)} ${@dd.ngay(d.ngay)}|"></dd>
+  <dt th:if="${d.soNguoi}">Số người</dt><dd th:if="${d.soNguoi}" th:text="${d.soNguoi}"></dd>
+  <dt th:if="${d.ghiChu}">Ghi chú</dt><dd th:if="${d.ghiChu}" th:text="${d.ghiChu}"></dd>
+  <dt>Tiền sân</dt><dd class="so" th:text="${@dd.tien(d.tongTien)}"></dd>
+  <dt>Tiền cọc</dt><dd class="so" th:text="|${@dd.tien(d.tienCoc)}${d.nhanCocLuc != null ? ' · đã nhận ' + @dd.luc(d.nhanCocLuc) : ''}|"></dd>
+  <dt>Trả tại sân</dt><dd class="so" th:text="|${@dd.tien(d.conLai)}${d.thuDuLuc != null ? ' · đã thu ' + @dd.luc(d.thuDuLuc) : ''}|"></dd>
+  <dt th:if="${d.trangThaiHoan.name() != 'KHONG'}">Hoàn cọc</dt><dd th:if="${d.trangThaiHoan.name() != 'KHONG'}" class="so" th:text="|${@dd.tien(d.tienHoan)} · ${d.trangThaiHoan.nhan}|"></dd>
+  <dt th:if="${d.lyDo}">Lý do</dt><dd th:if="${d.lyDo}" th:text="${d.lyDo}"></dd>
+</dl>
 </body>
 </html>

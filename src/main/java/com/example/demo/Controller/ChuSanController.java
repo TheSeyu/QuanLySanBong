@@ -7,6 +7,7 @@ import com.example.demo.Service.*;
 import jakarta.validation.Valid;
 import java.time.*;
 import java.util.*;
+import java.util.stream.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,13 +21,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/chu-san")
 public class ChuSanController {
     private final SanBongService san;
+    private final DatSanService datSan;
+    private final DatSanRepository datRepo;
     private final KhungGiaRepository giaRepo;
     private final LichKhoaRepository khoaRepo;
     private final Clock dongHo;
 
-    public ChuSanController(SanBongService san, KhungGiaRepository giaRepo, LichKhoaRepository khoaRepo,
-                            Clock dongHo) {
+    public ChuSanController(SanBongService san, DatSanService datSan, DatSanRepository datRepo,
+                            KhungGiaRepository giaRepo, LichKhoaRepository khoaRepo, Clock dongHo) {
         this.san = san;
+        this.datSan = datSan;
+        this.datRepo = datRepo;
         this.giaRepo = giaRepo;
         this.khoaRepo = khoaRepo;
         this.dongHo = dongHo;
@@ -151,5 +156,32 @@ public class ChuSanController {
     private static String veLich(Long id, LocalDate ngay, RedirectAttributes ra, String thongBao) {
         ra.addFlashAttribute("thanhCong", thongBao);
         return "redirect:/chu-san/san/" + id + "/lich" + (ngay == null ? "" : "?ngay=" + ngay);
+    }
+
+    // ----- Yêu cầu đặt sân -----
+
+    @GetMapping("/dat-san")
+    public String datSan(@RequestAttribute NguoiDung toi, @RequestParam(required = false) TrangThaiDat trangThai, Model model) {
+        List<DatSan> ds = datRepo.cuaChuSan(toi.getId());
+        model.addAttribute("demTheoTrangThai", ds.stream().collect(Collectors.groupingBy(d -> d.getTrangThai().name(), Collectors.counting())));
+        model.addAttribute("tongSo", ds.size());
+        model.addAttribute("ds", ds.stream().filter(d -> trangThai == null || d.getTrangThai() == trangThai).toList());
+        model.addAttribute("chon", trangThai);
+        model.addAttribute("cacTrangThai", TrangThaiDat.values());
+        return "chu-san/dat-san";
+    }
+
+    @PostMapping("/dat-san/{id}/xac-nhan")
+    public String xacNhan(@PathVariable Long id, @RequestAttribute NguoiDung toi, RedirectAttributes ra) {
+        datSan.xacNhan(id, toi);
+        ra.addFlashAttribute("thanhCong", "Đã xác nhận. Khách có 30 phút để chuyển cọc.");
+        return "redirect:/chu-san/dat-san";
+    }
+
+    @PostMapping("/dat-san/{id}/tu-choi")
+    public String tuChoi(@PathVariable Long id, @RequestAttribute NguoiDung toi, @RequestParam(required = false) String lyDo, RedirectAttributes ra) {
+        datSan.tuChoi(id, toi, lyDo);
+        ra.addFlashAttribute("thanhCong", "Đã từ chối yêu cầu đặt sân.");
+        return "redirect:/chu-san/dat-san";
     }
 }
