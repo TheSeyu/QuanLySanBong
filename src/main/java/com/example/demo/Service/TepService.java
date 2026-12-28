@@ -39,6 +39,8 @@ public class TepService {
         return luu(tep, "giay-phep", duoi);
     }
 
+    public Path giayPhep(String ten) { return thuMuc.resolve("giay-phep").resolve(ten); }
+
     private boolean trong(MultipartFile tep) {
         if (tep == null || tep.isEmpty()) return true;
         if (tep.getSize() > TOI_DA) throw new NghiepVuException("Tệp quá lớn, tối đa 5MB");

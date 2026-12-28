@@ -20,6 +20,9 @@
         <th:block th:case="'CHU_SAN'">
           <a th:href="@{/chu-san/san}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/chu-san/san') ? 'page' : null}">Sân của tôi</a>
         </th:block>
+        <th:block th:case="'QUAN_TRI'">
+          <a th:href="@{/quan-tri/duyet-san}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/quan-tri/duyet-san') ? 'page' : null}">Duyệt sân</a>
+        </th:block>
       </th:block>
     </nav>
     <div class="ca-nhan" th:if="${toi == null}">

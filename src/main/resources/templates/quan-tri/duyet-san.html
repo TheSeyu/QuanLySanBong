@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Duyệt sân', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot">
+    <h1>Sân chờ duyệt</h1>
+    <div class="the trong-rong" th:if="${ds.isEmpty()}">Không có sân bóng nào chờ duyệt.</div>
+    <article class="the doi" th:each="s : ${ds}">
+      <div class="cot">
+        <h2 th:text="${s.ten}"></h2>
+        <dl class="chi-tiet">
+          <dt>Địa chỉ</dt><dd th:text="${s.diaChi}"></dd>
+          <dt>Loại sân</dt><dd th:text="|${s.loaiSan} người|"></dd>
+          <dt>Giá thuê</dt><dd class="so" th:text="|${@dd.tien(s.giaMoiGio)}/giờ|"></dd>
+          <dt>Mô tả</dt><dd th:text="${#strings.isEmpty(s.moTa) ? 'Không có' : s.moTa}"></dd>
+          <dt>Chủ sân</dt><dd th:text="|${s.chuSan.hoTen} · ${s.chuSan.email} · ${s.chuSan.soDienThoai ?: 'chưa có số điện thoại'}|"></dd>
+          <dt>Giấy phép</dt><dd><a th:if="${s.giayPhep}" target="_blank" th:href="@{/quan-tri/san/{id}/giay-phep(id=${s.id})}">Mở giấy phép kinh doanh</a><span th:unless="${s.giayPhep}">⚠ Chủ sân chưa gửi giấy phép</span></dd>
+          <dt>Gửi lúc</dt><dd class="so" th:text="${@dd.luc(s.ngayTao)}"></dd>
+        </dl>
+        <form th:action="@{/quan-tri/san/{id}/duyet(id=${s.id})}" method="post"><button class="nut">Phê duyệt</button></form>
+        <details><summary>Từ chối</summary><form class="cot" th:action="@{/quan-tri/san/{id}/tu-choi(id=${s.id})}" method="post">
+          <div class="truong"><label th:for="|lyDo${s.id}|">Lý do từ chối</label><textarea th:id="|lyDo${s.id}|" name="lyDo" maxlength="500" required></textarea></div><div><button class="nut nguy">Từ chối sân</button></div></form></details>
+      </div>
+      <th:block th:replace="~{manh :: hinh(${s})}"></th:block>
+    </article>
+  </div>
+</main>
+</body>
+</html>
