@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Thông báo', ~{::main})}">
+<body>
+<main class="vua">
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot">
+    <div class="hai-dau"><h1>Thông báo</h1>
+      <form th:if="${soThongBao > 0}" th:action="@{/thong-bao/doc-het}" method="post"><button class="nut phu be">Đánh dấu đã đọc hết</button></form></div>
+    <div class="the trong-rong" th:if="${ds.isEmpty()}">Bạn chưa có thông báo nào.</div>
+    <ul class="dong-tg bang" th:unless="${ds.isEmpty()}">
+      <li th:each="t : ${ds}" th:classappend="${t.daDoc ? '' : 'moi'}">
+        <span class="nhat nho so" th:text="${@dd.luc(t.ngayTao)}"></span>
+        <span><strong th:unless="${t.daDoc}">Mới: </strong><span th:text="${t.noiDung}"></span></span>
+        <a th:href="@{${t.lienKet}}">Xem</a>
+      </li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

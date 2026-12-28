@@ -2,9 +2,11 @@ package com.example.demo.Controller;
 
 import com.example.demo.Entity.*;
 import com.example.demo.Form.*;
+import com.example.demo.Repository.*;
 import com.example.demo.Service.*;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -15,10 +17,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class TaiKhoanController {
     private final TaiKhoanService taiKhoan;
+    private final ThongBaoRepository thongBaoRepo;
     private final VietQr vietQr;
 
-    public TaiKhoanController(TaiKhoanService taiKhoan, VietQr vietQr) {
+    public TaiKhoanController(TaiKhoanService taiKhoan, ThongBaoRepository thongBaoRepo, VietQr vietQr) {
         this.taiKhoan = taiKhoan;
+        this.thongBaoRepo = thongBaoRepo;
         this.vietQr = vietQr;
     }
 
@@ -123,5 +127,18 @@ public class TaiKhoanController {
         taiKhoan.doiMatKhau(toi.getId(), cu, moi, nhapLai);
         ra.addFlashAttribute("thanhCong", "Đổi mật khẩu thành công");
         return "redirect:/ho-so";
+    }
+
+    @GetMapping("/thong-bao")
+    public String thongBao(@RequestAttribute NguoiDung toi, Model model) {
+        model.addAttribute("ds", thongBaoRepo.findTop50ByNguoiNhanIdOrderByIdDesc(toi.getId()));
+        return "thong-bao";
+    }
+
+    @PostMapping("/thong-bao/doc-het")
+    @Transactional
+    public String docHet(@RequestAttribute NguoiDung toi) {
+        thongBaoRepo.docHet(toi.getId());
+        return "redirect:/thong-bao";
     }
 }

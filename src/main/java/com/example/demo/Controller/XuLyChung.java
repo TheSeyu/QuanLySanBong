@@ -1,6 +1,7 @@
 package com.example.demo.Controller;
 
 import com.example.demo.Entity.NguoiDung;
+import com.example.demo.Repository.ThongBaoRepository;
 import com.example.demo.Service.NghiepVuException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
@@ -13,10 +14,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /** Dữ liệu có mặt ở mọi trang và cách trả lỗi nghiệp vụ về trang đang đứng. */
 @ControllerAdvice
 public class XuLyChung {
+    private final ThongBaoRepository thongBaoRepo;
+
+    public XuLyChung(ThongBaoRepository thongBaoRepo) { this.thongBaoRepo = thongBaoRepo; }
+
     @ModelAttribute
     public void chung(HttpServletRequest req, Model model) {
         NguoiDung toi = (NguoiDung) req.getAttribute("toi");
         model.addAttribute("toi", toi);
+        model.addAttribute("soThongBao", toi == null ? 0 : thongBaoRepo.countByNguoiNhanIdAndDaDocFalse(toi.getId()));
         model.addAttribute("duongDan", req.getRequestURI());
     }
 

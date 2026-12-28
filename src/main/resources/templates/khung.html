@@ -22,6 +22,7 @@
       <a th:href="@{/dang-ky}">Đăng ký</a>
     </div>
     <div class="ca-nhan" th:if="${toi != null}">
+      <a th:href="@{/thong-bao}">Thông báo <span class="dem" th:if="${soThongBao > 0}" th:text="${soThongBao}">1</span></a>
       <a th:href="@{/ho-so}">Hồ sơ</a>
       <form th:action="@{/dang-xuat}" method="post"><button>Đăng xuất</button></form>
     </div>
