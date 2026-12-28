@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Tìm sân', ~{::main})}">
+<body>
+<main>
+  <section class="mo-dau"><div>
+    <h1>Còn sân trống giờ nào?</h1>
+    <form class="tim" th:action="@{/}" method="get" role="search">
+      <div class="luoi-form">
+        <div class="truong"><label for="ten">Tên sân</label><input id="ten" name="ten" th:value="${t.ten}"></div>
+        <div class="truong"><label for="diaDiem">Địa điểm</label><input id="diaDiem" name="diaDiem" th:value="${t.diaDiem}"></div>
+        <div class="truong"><label for="ngay">Ngày đá</label><input id="ngay" name="ngay" type="date" th:min="${homNay}" th:value="${t.ngay}"></div>
+        <div class="truong"><label for="gio">Giờ đá</label><input id="gio" name="gio" type="time" th:value="${t.gio}"></div>
+        <div class="truong"><label for="loai">Loại sân</label>
+          <select id="loai" name="loai"><option value="">Tất cả</option><option th:each="l : ${ {5, 7, 11} }" th:value="${l}" th:text="|${l} người|" th:selected="${t.loai == l}"></option></select></div>
+        <div class="truong"><label for="giaTu">Giá từ (đ/giờ)</label><input id="giaTu" name="giaTu" type="number" min="0" step="10000" th:value="${t.giaTu}"></div>
+        <div class="truong"><label for="giaDen">Giá đến (đ/giờ)</label><input id="giaDen" name="giaDen" type="number" min="0" step="10000" th:value="${t.giaDen}"></div>
+        <button class="nut">Tìm sân</button>
+      </div>
+    </form>
+  </div></section>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+
+  <div class="trong-rong the" th:if="${dsSan.isEmpty()}"><h2>Không có sân bóng nào</h2><p>Thử bỏ bớt điều kiện hoặc chọn giờ khác. <a th:href="@{/}">Xem tất cả sân</a></p></div>
+  <div class="ds-san">
+    <a class="san" th:each="s : ${dsSan}" th:href="@{/san/{id}(id=${s.id}, ngay=${t.ngay})}">
+      <th:block th:replace="~{manh :: hinh(${s})}"></th:block>
+      <div class="noi">
+        <h2 th:text="${s.ten}"></h2>
+        <p class="nhat nho" th:text="${s.diaChi}"></p>
+        <p class="hang"><span class="tt" th:text="|Sân ${s.loaiSan} người|"></span></p>
+        <p class="gia"><strong class="so" th:text="${@dd.tien(s.giaMoiGio)}"></strong> /giờ</p>
+      </div>
+    </a>
+  </div>
+</main>
+</body>
+</html>

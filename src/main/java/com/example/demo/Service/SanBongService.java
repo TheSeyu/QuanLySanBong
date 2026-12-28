@@ -3,6 +3,7 @@ package com.example.demo.Service;
 import com.example.demo.Entity.*;
 import com.example.demo.Form.SanBongForm;
 import com.example.demo.Repository.*;
+import java.text.Normalizer;
 import java.time.*;
 import java.util.*;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Transactional
 public class SanBongService {
     public static final int SO_SAN_TOI_DA = 10;
+    public static final int DAT_TRUOC_TOI_DA = 60; // ngày
 
     public enum TinhTrang { TRONG, DA_DAT, KHOA, DA_QUA }
 
@@ -22,6 +24,8 @@ public class SanBongService {
         public boolean isTrong() { return tinhTrang == TinhTrang.TRONG; }
         public String getKhung() { return DinhDang.khung(batDau, ketThuc); }
     }
+
+    public record TieuChi(String ten, String diaDiem, Integer loai, Integer giaTu, Integer giaDen, LocalDate ngay, String gio) {}
 
     private final SanBongRepository repo;
     private final KhungGiaRepository giaRepo;
@@ -45,7 +49,37 @@ public class SanBongService {
         this.dongHo = dongHo;
     }
 
-    // ----- Lịch sân -----
+    // ----- Xem và tìm kiếm -----
+
+    /** Bỏ dấu và viết thường để tìm "phu dong" vẫn ra "Phù Đổng". */
+    static String boDau(String s) {
+        if (s == null) return "";
+        return Normalizer.normalize(s.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+            .replaceAll("\\p{M}", "").replace('đ', 'd');
+    }
+
+    @Transactional(readOnly = true)
+    public List<SanBong> timKiem(TieuChi t) {
+        String ten = boDau(t.ten()), diaDiem = boDau(t.diaDiem());
+        Integer phut = t.gio() == null || t.gio().isBlank() ? null : DinhDang.phut(t.gio());
+        LocalDate ngay = t.ngay() == null && phut != null ? LocalDate.now(dongHo) : t.ngay();
+        return repo.theoTrangThai(TrangThaiSan.HOAT_DONG).stream()
+            .filter(SanBong::isDangMo)
+            .filter(s -> boDau(s.getTen()).contains(ten) && boDau(s.getDiaChi()).contains(diaDiem))
+            .filter(s -> t.loai() == null || s.getLoaiSan() == t.loai())
+            .filter(s -> t.giaTu() == null || s.getGiaMoiGio() >= t.giaTu())
+            .filter(s -> t.giaDen() == null || s.getGiaMoiGio() <= t.giaDen())
+            .filter(s -> ngay == null || lich(s, ngay).stream().anyMatch(k -> k.isTrong()
+                && (phut == null || k.batDau() <= phut && phut < k.ketThuc())))
+            .sorted(Comparator.comparingDouble(SanBong::getDiemTrungBinh).reversed().thenComparing(SanBong::getTen))
+            .toList();
+    }
+
+    /** Sân đang hiển thị công khai. */
+    @Transactional(readOnly = true)
+    public SanBong congKhai(Long id) {
+        return repo.findById(id).filter(SanBong::isNhanKhach).orElseThrow(KhongTimThayException::new);
+    }
 
     @Transactional(readOnly = true)
     public List<Slot> lich(SanBong s, LocalDate ngay) {

@@ -16,6 +16,7 @@
       FMS Sân bóng
     </a>
     <nav aria-label="Chức năng">
+      <a th:href="@{/}" th:attrappend="aria-current=${duongDan == '/' ? 'page' : null}">Tìm sân</a>
       <th:block th:if="${toi != null}" th:switch="${toi.vaiTro.name()}">
         <th:block th:case="'CHU_SAN'">
           <a th:href="@{/chu-san/san}" th:attrappend="aria-current=${#strings.startsWith(duongDan, '/chu-san/san') ? 'page' : null}">Sân của tôi</a>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang(${san.ten}, ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="doi">
+    <form class="the cot" th:action="@{/khach/dat-san}" method="post">
+      <input type="hidden" name="sanId" th:value="${san.id}">
+      <input type="hidden" name="ngay" th:value="${ngay}">
+      <div class="hai-dau">
+        <h1 th:text="${san.ten}"></h1>
+      </div>
+      <h2 th:text="|Lịch ${@dd.thu(ngay)}, ${@dd.ngay(ngay)}|"></h2>
+      <nav class="dai-ngay" aria-label="Chọn ngày">
+        <a th:each="n : ${cacNgay}" th:href="@{/san/{id}(id=${san.id}, ngay=${n})}" th:attrappend="aria-current=${n == ngay ? 'date' : null}">
+          <span th:text="${n == homNay ? 'Hôm nay' : @dd.thu(n)}"></span><b th:text="|${n.dayOfMonth}/${n.monthValue}|"></b>
+        </a>
+      </nav>
+      <div id="lich" th:fragment="lich" th:data-nguon="@{/san/{id}/lich(id=${san.id}, ngay=${ngay})}">
+        <p class="bao luu-y" th:unless="${conTrong}">Sân hiện chưa có lịch trống trong ngày này, bạn thử chọn ngày khác nhé.</p>
+        <fieldset>
+          <legend class="nhan">Chọn khung giờ</legend>
+          <div class="lich">
+            <th:block th:each="k : ${lich}">
+              <label class="o" th:if="${k.trong}">
+                <input type="radio" name="batDau" th:value="${k.batDau}" required
+                       th:with="moTa=|${k.khung}: ${@dd.tien(k.gia)}, cọc ${san.phanTramCoc}% = ${@dd.tien(k.gia * san.phanTramCoc / 100)}|" th:data-mo-ta="${moTa}">
+                <b th:text="${k.khung}"></b><span class="so" th:text="|${@dd.tien(k.gia)}|"></span>
+              </label>
+              <div class="o kin" th:unless="${k.trong}" th:classappend="${k.tinhTrang.name() == 'DA_DAT' ? 'dat' : ''}">
+                <b th:text="${k.khung}"></b>
+                <span th:text="${k.tinhTrang.name() == 'DA_DAT' ? '✕ Đã đặt' : k.tinhTrang.name() == 'KHOA' ? '⏸ Không mở' : 'Đã qua giờ'}"></span>
+              </div>
+            </th:block>
+          </div>
+        </fieldset>
+      </div>
+
+    </form>
+
+    <aside class="cot">
+      <div class="san"><th:block th:replace="~{manh :: hinh(${san})}"></th:block>
+        <div class="noi">
+          <dl class="chi-tiet">
+            <dt>Địa chỉ</dt><dd th:text="${san.diaChi}"></dd>
+            <dt>Loại sân</dt><dd th:text="|${san.loaiSan} người|"></dd>
+            <dt>Giá thuê</dt><dd class="so" th:text="|${@dd.tien(san.giaMoiGio)}/giờ|"></dd>
+            <dt>Mở cửa</dt><dd class="so" th:text="${@dd.khung(san.phutMo, san.phutDong)}"></dd>
+            <dt>Tiền cọc</dt><dd th:text="|${san.phanTramCoc}% giá khung giờ|"></dd>
+          </dl>
+          <p th:if="${!#strings.isEmpty(san.moTa)}" th:text="${san.moTa}" style="white-space:pre-line"></p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

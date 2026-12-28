@@ -31,6 +31,43 @@ window.addEventListener('pageshow', () => document.querySelectorAll('form[data-d
 
 document.querySelectorAll('[data-tu-gui]').forEach((i) => i.addEventListener('change', () => i.form.requestSubmit()));
 
+// Lịch trống tự cập nhật mỗi 2 giây
+const lich = document.getElementById('lich');
+if (lich?.dataset.nguon) {
+  const tomTat = document.getElementById('tom-tat');
+  const veTomTat = () => {
+    if (!tomTat) return;
+    const o = lich.querySelector('input:checked');
+    tomTat.textContent = o ? o.dataset.moTa : 'Chưa chọn khung giờ';
+  };
+  lich.addEventListener('change', veTomTat);
+  let cu = null;
+  let dangTai = false;
+  const taiLai = async () => {
+    if (document.hidden || dangTai) return;
+    dangTai = true;
+    try {
+      const r = await fetch(lich.dataset.nguon);
+      if (!r.ok || r.redirected) return;
+      const moi = await r.text();
+      if (cu !== null && moi !== cu) {
+        const chon = lich.querySelector('input:checked')?.value;
+        lich.innerHTML = new DOMParser().parseFromString(moi, 'text/html').getElementById('lich').innerHTML;
+        if (chon) {
+          const o = lich.querySelector(`input[value="${chon}"]`);
+          if (o) o.checked = true;
+          veTomTat();
+          if (!o && tomTat) tomTat.textContent = 'Khung giờ bạn chọn vừa có người đặt, vui lòng chọn giờ khác.';
+        }
+      }
+      cu = moi;
+    } catch { /* mất mạng tạm thời: lần sau thử lại */ } finally { dangTai = false; }
+  };
+  taiLai();
+  setInterval(taiLai, 2000);
+  veTomTat();
+}
+
 // Báo ngay khi chọn tệp quá 5MB, không đợi tải lên xong
 document.querySelectorAll('input[type=file]').forEach((i) => i.addEventListener('change', () => {
   i.parentElement.querySelector('.loi-truong')?.remove();
