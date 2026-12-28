@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Chi tiết tài khoản', ~{::main})}">
+<body>
+<main class="vua">
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot-thua">
+    <p><a th:href="@{/quan-tri/tai-khoan}">← Danh sách tài khoản</a></p>
+    <section class="the cot">
+      <div class="hai-dau"><h1 th:text="${n.hoTen}"></h1><th:block th:replace="~{manh :: ttTaiKhoan(${n.trangThai})}"></th:block></div>
+      <dl class="chi-tiet"><dt>Email</dt><dd th:text="${n.email}"></dd><dt>Vai trò</dt><dd th:text="${n.vaiTro.nhan}"></dd><dt>Điện thoại</dt><dd th:text="${n.soDienThoai ?: 'Chưa có'}"></dd><dt>Ngày tạo</dt><dd class="so" th:text="${@dd.luc(n.ngayTao)}"></dd>
+        <dt th:unless="${cacSan.isEmpty()}">Sân</dt><dd th:unless="${cacSan.isEmpty()}"><div th:each="s : ${cacSan}" th:text="|${s.ten} (${s.trangThai.nhan})|"></div></dd></dl>
+      <div class="hang" th:if="${n.vaiTro.name() != 'QUAN_TRI'}" th:with="khoa=${n.trangThai.name() == 'DA_KHOA'}">
+        <form th:action="@{/quan-tri/tai-khoan/{id}/khoa-mo(id=${n.id})}" method="post" th:data-xac-nhan="|${khoa ? 'Mở khóa' : 'Khóa'} tài khoản ${n.email}?|"><button class="nut phu" th:text="${khoa ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}"></button></form>
+        <form th:action="@{/quan-tri/tai-khoan/{id}/xoa(id=${n.id})}" method="post" th:data-xac-nhan="|Xóa tài khoản ${n.email}? Thông tin cá nhân bị xóa và không thể khôi phục.|"><button class="nut nguy">Xóa tài khoản</button></form>
+      </div>
+    </section>
+    <section class="cot"><h2>Lịch sử hoạt động</h2>
+      <div class="the nhat" th:if="${nhatKy.isEmpty()}">Chưa có hoạt động nào.</div>
+      <ul class="dong-tg bang" th:unless="${nhatKy.isEmpty()}"><li th:each="k : ${nhatKy}"><span class="nhat nho so" th:text="${@dd.luc(k.thoiGian)}"></span><span th:text="${k.noiDung}"></span></li></ul></section>
+  </div>
+</main>
+</body>
+</html>

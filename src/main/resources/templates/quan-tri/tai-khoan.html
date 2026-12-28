@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Quản lý tài khoản', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot">
+    <h1>Quản lý tài khoản</h1>
+    <form class="the luoi-form" method="get" th:action="@{/quan-tri/tai-khoan}">
+      <div class="truong"><label for="tuKhoa">Tên hoặc email</label><input id="tuKhoa" name="tuKhoa" th:value="${tuKhoa}"></div>
+      <div class="truong"><label for="vaiTro">Vai trò</label><select id="vaiTro" name="vaiTro"><option value="">Tất cả</option><option th:each="v : ${cacVaiTro}" th:value="${v.name()}" th:text="${v.nhan}" th:selected="${v == vaiTro}"></option></select></div>
+      <div class="truong"><label for="trangThai">Trạng thái</label><select id="trangThai" name="trangThai"><option value="">Tất cả</option><option th:each="t : ${cacTrangThai}" th:value="${t.name()}" th:text="${t.nhan}" th:selected="${t == trangThai}"></option></select></div>
+      <button class="nut">Tìm kiếm</button>
+    </form>
+    <div class="the trong-rong" th:if="${ds.isEmpty()}">Không có tài khoản nào phù hợp với tiêu chí tìm kiếm.</div>
+    <div class="bang" th:unless="${ds.isEmpty()}"><table>
+      <thead><tr><th>Họ và tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th></th></tr></thead>
+      <tbody><tr th:each="n : ${ds}"><td th:text="${n.hoTen}"></td><td th:text="${n.email}"></td><td th:text="${n.vaiTro.nhan}"></td><td><th:block th:replace="~{manh :: ttTaiKhoan(${n.trangThai})}"></th:block></td><td class="so" th:text="${@dd.ngay(n.ngayTao.toLocalDate())}"></td><td><a th:href="@{/quan-tri/tai-khoan/{id}(id=${n.id})}">Chi tiết</a></td></tr></tbody>
+    </table></div>
+  </div>
+</main>
+</body>
+</html>

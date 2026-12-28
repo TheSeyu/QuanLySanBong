@@ -22,6 +22,12 @@
   <span th:case="*" class="tt xau" th:text="|✕ ${s.trangThai.nhan}|"></span>
 </th:block>
 
+<th:block th:fragment="ttTaiKhoan(tt)" th:switch="${tt.name()}">
+  <span th:case="'HOAT_DONG'" class="tt tot">✓ Đang hoạt động</span>
+  <span th:case="'CHO_XAC_THUC'" class="tt cho">◷ Chờ xác thực email</span>
+  <span th:case="*" class="tt xau" th:text="|✕ ${tt.nhan}|"></span>
+</th:block>
+
 <!-- Ảnh sân; sân chưa có ảnh thì vẽ sơ đồ sân -->
 <th:block th:fragment="hinh(s)">
   <img class="hinh" th:if="${s.anh}" th:src="@{/anh/{t}(t=${s.anh})}" th:alt="|Ảnh ${s.ten}|">

@@ -24,6 +24,8 @@ public class TaiKhoanService {
 
     private final NguoiDungRepository repo;
     private final MaXacThucRepository maRepo;
+    private final DatSanRepository datRepo;
+    private final SanBongRepository sanRepo;
     private final PasswordEncoder encoder;
     private final ThuService thu;
     private final ThongBaoService thongBao;
@@ -32,11 +34,13 @@ public class TaiKhoanService {
     private final String diaChiWeb;
     private final SecureRandom ngauNhien = new SecureRandom();
 
-    public TaiKhoanService(NguoiDungRepository repo, MaXacThucRepository maRepo, PasswordEncoder encoder,
-                           ThuService thu, ThongBaoService thongBao, TepService tep, Clock dongHo,
-                           @Value("${app.dia-chi-web}") String diaChiWeb) {
+    public TaiKhoanService(NguoiDungRepository repo, MaXacThucRepository maRepo, DatSanRepository datRepo,
+                           SanBongRepository sanRepo, PasswordEncoder encoder, ThuService thu, ThongBaoService thongBao,
+                           TepService tep, Clock dongHo, @Value("${app.dia-chi-web}") String diaChiWeb) {
         this.repo = repo;
         this.maRepo = maRepo;
+        this.datRepo = datRepo;
+        this.sanRepo = sanRepo;
         this.encoder = encoder;
         this.thu = thu;
         this.thongBao = thongBao;
@@ -201,6 +205,59 @@ public class TaiKhoanService {
     }
 
     private static String rongThanhNull(String s) { return s == null || s.isBlank() ? null : s.trim(); }
+
+    // ----- Quản trị -----
+
+    @Transactional(readOnly = true)
+    public List<NguoiDung> timKiem(String tuKhoa, VaiTro vaiTro, TrangThaiTaiKhoan trangThai) {
+        String k = SanBongService.boDau(tuKhoa);
+        return repo.findByTrangThaiNotOrderByNgayTaoDesc(TrangThaiTaiKhoan.DA_XOA).stream()
+            .filter(n -> vaiTro == null || n.getVaiTro() == vaiTro)
+            .filter(n -> trangThai == null || n.getTrangThai() == trangThai)
+            .filter(n -> SanBongService.boDau(n.getHoTen()).contains(k) || n.getEmail().contains(k))
+            .toList();
+    }
+
+    public void khoaMo(Long id, NguoiDung quanTri) {
+        NguoiDung n = taiKhoanThuong(id);
+        boolean khoa = n.getTrangThai() != TrangThaiTaiKhoan.DA_KHOA;
+        n.setTrangThai(khoa ? TrangThaiTaiKhoan.DA_KHOA : TrangThaiTaiKhoan.HOAT_DONG);
+        if (!khoa) xoaDemSai(n);
+        thongBao.ghi(LoaiNhatKy.TAI_KHOAN, quanTri.getEmail(), (khoa ? "Khóa" : "Mở khóa") + " tài khoản " + n.getEmail());
+    }
+
+    /** Lịch sử giao dịch phải giữ lại nên tài khoản được xóa thông tin cá nhân thay vì xóa hẳn dòng dữ liệu. */
+    public void xoa(Long id, NguoiDung quanTri) {
+        NguoiDung n = taiKhoanThuong(id);
+        // Khóa các sân trước khi đếm để không có lượt đặt mới chen vào
+        List<SanBong> cacSan = sanRepo.cuaChuSan(id);
+        cacSan.forEach(s -> sanRepo.khoa(s.getId()));
+        if (datRepo.demDangDoCuaNguoi(id, DatSanRepository.GIU_CHO) > 0)
+            throw new NghiepVuException("Không thể xóa tài khoản đã cọc sân hoặc còn lịch đang hoạt động");
+        cacSan.forEach(s -> s.setTrangThai(TrangThaiSan.DA_XOA));
+        String emailCu = n.getEmail();
+        n.setEmail("da-xoa-" + id + "@fms.invalid");
+        n.setHoTen("Tài khoản đã xóa");
+        n.setMatKhau("");
+        n.setSoDienThoai(null);
+        n.setAnhDaiDien(null);
+        n.setNgaySinh(null);
+        n.setGioiTinh(null);
+        n.setMaNganHang(null);
+        n.setSoTaiKhoan(null);
+        n.setTenTaiKhoan(null);
+        n.setSoMomo(null);
+        n.setSoZalopay(null);
+        n.setTrangThai(TrangThaiTaiKhoan.DA_XOA);
+        thongBao.ghi(LoaiNhatKy.TAI_KHOAN, quanTri.getEmail(), "Xóa tài khoản " + emailCu);
+    }
+
+    private NguoiDung taiKhoanThuong(Long id) {
+        NguoiDung n = repo.khoa(id).filter(x -> x.getTrangThai() != TrangThaiTaiKhoan.DA_XOA)
+            .orElseThrow(KhongTimThayException::new);
+        if (n.getVaiTro() == VaiTro.QUAN_TRI) throw new NghiepVuException("Không thể khóa hoặc xóa tài khoản quản trị");
+        return n;
+    }
 
     private LocalDateTime bayGio() { return LocalDateTime.now(dongHo); }
 }
