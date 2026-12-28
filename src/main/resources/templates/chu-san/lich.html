@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Lịch sân', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <p style="margin-bottom:14px"><a th:href="@{/chu-san/san}">← Sân của tôi</a></p>
+  <div class="doi">
+    <section class="the cot">
+      <h1 th:text="|Lịch ${san.ten}|"></h1>
+      <div class="hai-dau">
+        <form class="hang" method="get" th:action="@{/chu-san/san/{id}/lich(id=${san.id})}"><label for="ngay">Ngày</label><input id="ngay" name="ngay" type="date" style="width:auto" th:value="${ngay}" data-tu-gui><noscript><button class="nut phu be">Xem</button></noscript></form>
+        <form th:if="${!nghiHomChon and !ngay.isBefore(homNay)}" th:action="@{/chu-san/san/{id}/khoa(id=${san.id})}" method="post"><input type="hidden" name="ngay" th:value="${ngay}"><button class="nut phu be">Đánh dấu ngày nghỉ</button></form>
+        <form th:if="${nghiHomChon}" th:action="@{/chu-san/san/{id}/mo(id=${san.id})}" method="post"><input type="hidden" name="ngay" th:value="${ngay}"><button class="nut be">Bỏ ngày nghỉ</button></form>
+      </div>
+      <p class="bao luu-y" style="margin:0" th:if="${nghiHomChon}">⏸ Sân nghỉ cả ngày này.</p>
+      <div class="lich">
+        <div class="o" th:each="k : ${lich}" th:classappend="${k.trong ? '' : k.dat != null ? 'kin dat' : 'kin'}">
+          <b th:text="${k.khung}"></b>
+          <span class="so" th:if="${k.trong}" th:text="${@dd.tien(k.gia)}"></span>
+          <th:block th:if="${k.dat != null}"><span th:text="|✕ ${k.dat.khach.hoTen}|"></span><span th:text="${k.dat.trangThai.nhan}"></span></th:block>
+          <span th:if="${k.tinhTrang.name() == 'DA_QUA'}">Đã qua giờ</span>
+          <span th:if="${k.tinhTrang.name() == 'KHOA'}">⏸ Đang khóa</span>
+          <form th:if="${k.trong or (k.tinhTrang.name() == 'KHOA' and !nghiHomChon)}" method="post" style="margin-top:6px"
+                th:action="${'/chu-san/san/' + san.id + (k.trong ? '/khoa' : '/mo')}">
+            <input type="hidden" name="ngay" th:value="${ngay}"><input type="hidden" name="batDau" th:value="${k.batDau}"><input type="hidden" name="ketThuc" th:value="${k.ketThuc}">
+            <button class="nut phu be" th:text="${k.trong ? 'Khóa' : 'Mở'}" th:aria-label="|${k.trong ? 'Khóa' : 'Mở'} khung ${k.khung}|"></button>
+          </form>
+        </div>
+      </div>
+    </section>
+    <aside class="cot">
+      <form class="the cot" th:action="@{/chu-san/san/{id}/gio(id=${san.id})}" method="post">
+        <h2>Giờ hoạt động</h2>
+        <div class="luoi-form" style="grid-template-columns:1fr 1fr">
+          <div class="truong"><label for="gioMo">Mở cửa</label><input id="gioMo" name="gioMo" type="time" required th:value="${@dd.gio(san.phutMo)}"></div>
+          <div class="truong"><label for="gioDong">Đóng cửa</label><input id="gioDong" name="gioDong" type="time" required th:value="${san.phutDong == 1440 ? '00:00' : @dd.gio(san.phutDong)}"></div>
+          <div class="truong"><label for="thoiLuong">Mỗi khung giờ</label><select id="thoiLuong" name="thoiLuong"><option th:each="p : ${ {30, 60, 90} }" th:value="${p}" th:text="|${p} phút|" th:selected="${p == san.thoiLuongSlot}"></option></select></div>
+          <div class="truong"><label for="phanTramCoc">Tiền cọc (%)</label><input id="phanTramCoc" name="phanTramCoc" type="number" min="20" max="50" required th:value="${san.phanTramCoc}"></div>
+        </div>
+        <p class="nhat nho">Đóng cửa lúc nửa đêm thì nhập 00:00.</p>
+        <div><button class="nut">Lưu giờ hoạt động</button></div>
+      </form>
+      <section class="the cot">
+        <h2>Giá theo khung giờ</h2>
+        <p class="nho" th:text="|Giá mặc định ${@dd.tien(san.giaMoiGio)}/giờ. Thêm giá riêng cho giờ cao điểm hoặc thấp điểm.|"></p>
+        <div class="hai-dau" th:each="g : ${bangGia}"><span class="so" th:text="|${@dd.khung(g.phutTu, g.phutDen)}: ${@dd.tien(g.giaMoiGio)}/giờ|"></span>
+          <form th:action="@{/chu-san/san/{id}/gia/{g}/xoa(id=${san.id}, g=${g.id})}" method="post" th:with="moTa=|Xóa giá riêng ${@dd.khung(g.phutTu, g.phutDen)}?|" th:data-xac-nhan="${moTa}"><button class="nut nguy be">Xóa</button></form></div>
+        <form class="cot" th:action="@{/chu-san/san/{id}/gia(id=${san.id})}" method="post">
+          <div class="luoi-form" style="grid-template-columns:1fr 1fr">
+            <div class="truong"><label for="tuGio">Từ</label><input id="tuGio" name="tuGio" type="time" required></div>
+            <div class="truong"><label for="denGio">Đến</label><input id="denGio" name="denGio" type="time" required></div>
+          </div>
+          <div class="truong"><label for="gia">Giá mỗi giờ (đồng)</label><input id="gia" name="gia" type="number" min="1000" step="1000" required></div>
+          <div><button class="nut phu">Thêm giá riêng</button></div>
+        </form>
+      </section>
+      <section class="the cot" th:unless="${ngayNghi.isEmpty()}">
+        <h2>Ngày nghỉ sắp tới</h2>
+        <p th:each="n : ${ngayNghi}"><a th:href="@{/chu-san/san/{id}/lich(id=${san.id}, ngay=${n.ngay})}" th:text="|${@dd.thu(n.ngay)} ${@dd.ngay(n.ngay)}|"></a></p>
+      </section>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

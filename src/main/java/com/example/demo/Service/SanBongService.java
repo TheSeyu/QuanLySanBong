@@ -15,21 +15,62 @@ import org.springframework.web.multipart.MultipartFile;
 public class SanBongService {
     public static final int SO_SAN_TOI_DA = 10;
 
+    public enum TinhTrang { TRONG, DA_DAT, KHOA, DA_QUA }
+
+    /** Một khung giờ trên lịch; dat chỉ có khi khung giờ đã được đặt. */
+    public record Slot(int batDau, int ketThuc, int gia, TinhTrang tinhTrang, DatSan dat) {
+        public boolean isTrong() { return tinhTrang == TinhTrang.TRONG; }
+        public String getKhung() { return DinhDang.khung(batDau, ketThuc); }
+    }
+
     private final SanBongRepository repo;
+    private final KhungGiaRepository giaRepo;
+    private final LichKhoaRepository khoaRepo;
     private final DatSanRepository datRepo;
     private final NguoiDungRepository nguoiRepo;
     private final TepService tep;
     private final ThongBaoService thongBao;
     private final Clock dongHo;
 
-    public SanBongService(SanBongRepository repo, DatSanRepository datRepo, NguoiDungRepository nguoiRepo,
-                          TepService tep, ThongBaoService thongBao, Clock dongHo) {
+    public SanBongService(SanBongRepository repo, KhungGiaRepository giaRepo, LichKhoaRepository khoaRepo,
+                          DatSanRepository datRepo, NguoiDungRepository nguoiRepo, TepService tep,
+                          ThongBaoService thongBao, Clock dongHo) {
         this.repo = repo;
+        this.giaRepo = giaRepo;
+        this.khoaRepo = khoaRepo;
         this.datRepo = datRepo;
         this.nguoiRepo = nguoiRepo;
         this.tep = tep;
         this.thongBao = thongBao;
         this.dongHo = dongHo;
+    }
+
+    // ----- Lịch sân -----
+
+    @Transactional(readOnly = true)
+    public List<Slot> lich(SanBong s, LocalDate ngay) {
+        List<KhungGia> bangGia = giaRepo.findBySanIdOrderByPhutTu(s.getId());
+        List<LichKhoa> cacKhoa = khoaRepo.findBySanIdAndNgay(s.getId(), ngay);
+        List<DatSan> cacDat = datRepo.trongNgay(s.getId(), ngay, EnumSet.of(TrangThaiDat.CHO_XAC_NHAN,
+            TrangThaiDat.CHO_COC, TrangThaiDat.DA_DAT_COC, TrangThaiDat.HOAN_THANH));
+        LocalDateTime luc = LocalDateTime.now(dongHo);
+        List<Slot> kq = new ArrayList<>();
+        for (int bd = s.getPhutMo(); bd + s.getThoiLuongSlot() <= s.getPhutDong(); bd += s.getThoiLuongSlot()) {
+            int tu = bd, den = bd + s.getThoiLuongSlot();
+            DatSan dat = cacDat.stream().filter(d -> d.getPhutBatDau() < den && d.getPhutKetThuc() > tu).findFirst().orElse(null);
+            TinhTrang tt = dat != null ? TinhTrang.DA_DAT
+                : cacKhoa.stream().anyMatch(k -> k.getPhutBatDau() < den && k.getPhutKetThuc() > tu) ? TinhTrang.KHOA
+                : !ngay.atStartOfDay().plusMinutes(tu).isAfter(luc) ? TinhTrang.DA_QUA : TinhTrang.TRONG;
+            kq.add(new Slot(tu, den, giaSlot(s, bangGia, tu, den), tt, dat));
+        }
+        return kq;
+    }
+
+    /** Giá theo khoảng giờ chứa thời điểm bắt đầu; không có thì dùng giá mặc định. */
+    private int giaSlot(SanBong s, List<KhungGia> bangGia, int tu, int den) {
+        int gia = bangGia.stream().filter(g -> g.getPhutTu() <= tu && tu < g.getPhutDen())
+            .map(KhungGia::getGiaMoiGio).findFirst().orElse(s.getGiaMoiGio());
+        return (int) ((long) gia * (den - tu) / 60);
     }
 
     // ----- Chủ sân -----
@@ -93,6 +134,63 @@ public class SanBongService {
         if (datRepo.demDangDoCuaSan(id, DatSanRepository.GIU_CHO) > 0)
             throw new NghiepVuException("Không thể xóa sân do còn lịch đặt chưa hoàn thành hoặc tiền cọc chưa hoàn");
         s.setTrangThai(TrangThaiSan.DA_XOA);
+    }
+
+    public void cauHinhGio(Long id, NguoiDung toi, String gioMo, String gioDong, int thoiLuong, int phanTramCoc) {
+        SanBong s = khoaSanCuaToi(id, toi);
+        int mo = DinhDang.phut(gioMo), dong = DinhDang.phutKetThuc(gioDong);
+        if (mo >= dong) throw new NghiepVuException("Giờ mở cửa phải trước giờ đóng cửa");
+        if (!Set.of(30, 60, 90).contains(thoiLuong)) throw new NghiepVuException("Thời lượng khung giờ là 30, 60 hoặc 90 phút");
+        if (dong - mo < thoiLuong) throw new NghiepVuException("Giờ hoạt động phải đủ cho ít nhất một khung giờ");
+        if (phanTramCoc < 20 || phanTramCoc > 50) throw new NghiepVuException("Tiền cọc trong khoảng 20% – 50%");
+        if (datRepo.demNgoaiGio(id, LocalDate.now(dongHo), mo, dong, DatSanRepository.GIU_CHO) > 0)
+            throw new NghiepVuException("Đang có lịch đặt nằm ngoài giờ hoạt động mới, không thể thay đổi");
+        s.setPhutMo(mo);
+        s.setPhutDong(dong);
+        s.setThoiLuongSlot(thoiLuong);
+        s.setPhanTramCoc(phanTramCoc);
+    }
+
+    public void themGia(Long id, NguoiDung toi, String tuGio, String denGio, int gia) {
+        SanBong s = khoaSanCuaToi(id, toi);
+        int tu = DinhDang.phut(tuGio), den = DinhDang.phutKetThuc(denGio);
+        if (tu >= den) throw new NghiepVuException("Giờ bắt đầu phải trước giờ kết thúc");
+        if (gia < 1000 || gia > 100_000_000) throw new NghiepVuException("Giá phải từ 1.000đ đến 100.000.000đ");
+        if (giaRepo.findBySanIdOrderByPhutTu(id).stream().anyMatch(g -> g.getPhutTu() < den && g.getPhutDen() > tu))
+            throw new NghiepVuException("Khoảng giờ này đã có giá riêng, hãy xóa giá cũ trước");
+        KhungGia g = new KhungGia();
+        g.setSan(s);
+        g.setPhutTu(tu);
+        g.setPhutDen(den);
+        g.setGiaMoiGio(gia);
+        giaRepo.save(g);
+    }
+
+    public void xoaGia(Long id, NguoiDung toi, Long giaId) {
+        khoaSanCuaToi(id, toi);
+        giaRepo.findById(giaId).filter(g -> g.getSan().getId().equals(id)).ifPresent(giaRepo::delete);
+    }
+
+    public void khoaKhung(Long id, NguoiDung toi, LocalDate ngay, int batDau, int ketThuc) {
+        SanBong s = khoaSanCuaToi(id, toi);
+        if (ngay.isBefore(LocalDate.now(dongHo))) throw new NghiepVuException("Không thể khóa lịch của ngày đã qua");
+        if (batDau < 0 || ketThuc > 1440 || batDau >= ketThuc) throw new NghiepVuException("Khung giờ không hợp lệ");
+        if (datRepo.demTrung(id, ngay, batDau, ketThuc, DatSanRepository.GIU_CHO) > 0)
+            throw new NghiepVuException("Khung giờ đang có lịch đặt, không thể khóa");
+        List<LichKhoa> daCo = khoaRepo.findBySanIdAndNgay(id, ngay);
+        if (daCo.stream().anyMatch(k -> k.getPhutBatDau() <= batDau && k.getPhutKetThuc() >= ketThuc)) return;
+        LichKhoa k = new LichKhoa();
+        k.setSan(s);
+        k.setNgay(ngay);
+        k.setPhutBatDau(batDau);
+        k.setPhutKetThuc(ketThuc);
+        khoaRepo.save(k);
+    }
+
+    public void moKhung(Long id, NguoiDung toi, LocalDate ngay, int batDau, int ketThuc) {
+        khoaSanCuaToi(id, toi);
+        khoaRepo.deleteAll(khoaRepo.findBySanIdAndNgay(id, ngay).stream()
+            .filter(k -> k.getPhutBatDau() < ketThuc && k.getPhutKetThuc() > batDau).toList());
     }
 
     // ----- Quản trị viên -----

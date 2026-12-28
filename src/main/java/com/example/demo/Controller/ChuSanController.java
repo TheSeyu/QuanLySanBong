@@ -2,8 +2,12 @@ package com.example.demo.Controller;
 
 import com.example.demo.Entity.*;
 import com.example.demo.Form.SanBongForm;
+import com.example.demo.Repository.*;
 import com.example.demo.Service.*;
 import jakarta.validation.Valid;
+import java.time.*;
+import java.util.*;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,9 +20,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/chu-san")
 public class ChuSanController {
     private final SanBongService san;
+    private final KhungGiaRepository giaRepo;
+    private final LichKhoaRepository khoaRepo;
+    private final Clock dongHo;
 
-    public ChuSanController(SanBongService san) {
+    public ChuSanController(SanBongService san, KhungGiaRepository giaRepo, LichKhoaRepository khoaRepo,
+                            Clock dongHo) {
         this.san = san;
+        this.giaRepo = giaRepo;
+        this.khoaRepo = khoaRepo;
+        this.dongHo = dongHo;
     }
 
     // ----- Thông tin sân -----
@@ -83,5 +94,62 @@ public class ChuSanController {
         san.xoa(id, toi);
         ra.addFlashAttribute("thanhCong", "Xóa sân thành công");
         return "redirect:/chu-san/san";
+    }
+
+    // ----- Lịch sân -----
+
+    @GetMapping("/san/{id}/lich")
+    public String lich(@PathVariable Long id, @RequestAttribute NguoiDung toi,
+                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ngay, Model model) {
+        SanBong s = san.sanCuaToi(id, toi);
+        LocalDate homNay = LocalDate.now(dongHo), chon = ngay == null ? homNay : ngay;
+        model.addAttribute("san", s);
+        model.addAttribute("ngay", chon);
+        model.addAttribute("homNay", homNay);
+        model.addAttribute("lich", san.lich(s, chon));
+        model.addAttribute("bangGia", giaRepo.findBySanIdOrderByPhutTu(id));
+        List<LichKhoa> khoa = khoaRepo.findBySanIdAndNgayGreaterThanEqualOrderByNgayAscPhutBatDauAsc(id, homNay);
+        model.addAttribute("ngayNghi", khoa.stream().filter(LichKhoa::isCaNgay).toList());
+        model.addAttribute("nghiHomChon", khoa.stream().anyMatch(k -> k.isCaNgay() && k.getNgay().equals(chon)));
+        return "chu-san/lich";
+    }
+
+    @PostMapping("/san/{id}/gio")
+    public String gio(@PathVariable Long id, @RequestAttribute NguoiDung toi, @RequestParam String gioMo, @RequestParam String gioDong,
+                      @RequestParam int thoiLuong, @RequestParam int phanTramCoc, RedirectAttributes ra) {
+        san.cauHinhGio(id, toi, gioMo, gioDong, thoiLuong, phanTramCoc);
+        return veLich(id, null, ra, "Đã lưu giờ hoạt động");
+    }
+
+    @PostMapping("/san/{id}/gia")
+    public String themGia(@PathVariable Long id, @RequestAttribute NguoiDung toi, @RequestParam String tuGio,
+                          @RequestParam String denGio, @RequestParam int gia, RedirectAttributes ra) {
+        san.themGia(id, toi, tuGio, denGio, gia);
+        return veLich(id, null, ra, "Đã thêm giá theo khung giờ");
+    }
+
+    @PostMapping("/san/{id}/gia/{giaId}/xoa")
+    public String xoaGia(@PathVariable Long id, @PathVariable Long giaId, @RequestAttribute NguoiDung toi, RedirectAttributes ra) {
+        san.xoaGia(id, toi, giaId);
+        return veLich(id, null, ra, "Đã xóa giá riêng");
+    }
+
+    @PostMapping("/san/{id}/khoa")
+    public String khoa(@PathVariable Long id, @RequestAttribute NguoiDung toi, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ngay,
+                       @RequestParam(defaultValue = "0") int batDau, @RequestParam(defaultValue = "1440") int ketThuc, RedirectAttributes ra) {
+        san.khoaKhung(id, toi, ngay, batDau, ketThuc);
+        return veLich(id, ngay, ra, batDau == 0 && ketThuc == 1440 ? "Đã đánh dấu ngày nghỉ" : "Đã khóa khung giờ");
+    }
+
+    @PostMapping("/san/{id}/mo")
+    public String mo(@PathVariable Long id, @RequestAttribute NguoiDung toi, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ngay,
+                     @RequestParam(defaultValue = "0") int batDau, @RequestParam(defaultValue = "1440") int ketThuc, RedirectAttributes ra) {
+        san.moKhung(id, toi, ngay, batDau, ketThuc);
+        return veLich(id, ngay, ra, "Đã mở lại lịch");
+    }
+
+    private static String veLich(Long id, LocalDate ngay, RedirectAttributes ra, String thongBao) {
+        ra.addFlashAttribute("thanhCong", thongBao);
+        return "redirect:/chu-san/san/" + id + "/lich" + (ngay == null ? "" : "?ngay=" + ngay);
     }
 }

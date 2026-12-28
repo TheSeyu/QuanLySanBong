@@ -15,6 +15,7 @@
           <p class="so" th:text="|Sân ${s.loaiSan} người · ${@dd.tien(s.giaMoiGio)}/giờ|"></p>
           <p class="loi-truong" th:if="${s.lyDoTuChoi}" th:text="|Lý do từ chối: ${s.lyDoTuChoi}. Sửa thông tin để gửi duyệt lại.|"></p>
           <div class="hang" style="margin-top:auto;padding-top:10px">
+            <a class="nut be" th:href="@{/chu-san/san/{id}/lich(id=${s.id})}">Lịch và giá</a>
             <a class="nut phu be" th:href="@{/chu-san/san/{id}/sua(id=${s.id})}">Sửa</a>
             <form th:action="@{/chu-san/san/{id}/dong-mo(id=${s.id})}" method="post"><button class="nut phu be" th:text="${s.dangMo ? 'Tạm đóng' : 'Mở lại'}"></button></form>
             <form th:action="@{/chu-san/san/{id}/xoa(id=${s.id})}" method="post" th:data-xac-nhan="|Xóa sân ${s.ten}? Không thể hoàn tác.|"><button class="nut nguy be">Xóa</button></form>

@@ -29,6 +29,8 @@ window.addEventListener('pageshow', () => document.querySelectorAll('form[data-d
   delete f.dataset.daHoi;
 }));
 
+document.querySelectorAll('[data-tu-gui]').forEach((i) => i.addEventListener('change', () => i.form.requestSubmit()));
+
 // Báo ngay khi chọn tệp quá 5MB, không đợi tải lên xong
 document.querySelectorAll('input[type=file]').forEach((i) => i.addEventListener('change', () => {
   i.parentElement.querySelector('.loi-truong')?.remove();
