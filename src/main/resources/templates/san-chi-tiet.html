@@ -9,6 +9,7 @@
       <input type="hidden" name="ngay" th:value="${ngay}">
       <div class="hai-dau">
         <h1 th:text="${san.ten}"></h1>
+        <span th:replace="~{manh :: diem(${san})}"></span>
       </div>
       <h2 th:text="|Lịch ${@dd.thu(ngay)}, ${@dd.ngay(ngay)}|"></h2>
       <nav class="dai-ngay" aria-label="Chọn ngày">
@@ -68,6 +69,16 @@
       </div>
     </aside>
   </div>
+
+  <section class="cot" style="margin-top:32px">
+    <h2>Đánh giá của khách</h2>
+    <p class="nhat" th:if="${danhGia.isEmpty()}">Sân này chưa có đánh giá.</p>
+    <article class="the" th:each="g : ${danhGia}">
+      <div class="hai-dau"><strong th:text="${g.khach.hoTen}"></strong><span class="nhat nho so" th:text="${@dd.ngay(g.ngayTao.toLocalDate())}"></span></div>
+      <p class="sao" th:text="|${#strings.repeat('★', g.soSao)} ${g.soSao}/5|"></p>
+      <p th:if="${g.nhanXet}" th:text="${g.nhanXet}" style="white-space:pre-line"></p>
+    </article>
+  </section>
 </main>
 </body>
 </html>

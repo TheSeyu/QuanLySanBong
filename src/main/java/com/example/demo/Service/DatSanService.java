@@ -23,14 +23,16 @@ public class DatSanService {
 
     private final DatSanRepository repo;
     private final SanBongRepository sanRepo;
+    private final DanhGiaRepository danhGiaRepo;
     private final SanBongService sanService;
     private final ThongBaoService thongBao;
     private final Clock dongHo;
 
-    public DatSanService(DatSanRepository repo, SanBongRepository sanRepo, SanBongService sanService,
-                         ThongBaoService thongBao, Clock dongHo) {
+    public DatSanService(DatSanRepository repo, SanBongRepository sanRepo, DanhGiaRepository danhGiaRepo,
+                         SanBongService sanService, ThongBaoService thongBao, Clock dongHo) {
         this.repo = repo;
         this.sanRepo = sanRepo;
+        this.danhGiaRepo = danhGiaRepo;
         this.sanService = sanService;
         this.thongBao = thongBao;
         this.dongHo = dongHo;
@@ -133,6 +135,26 @@ public class DatSanService {
         thongBao.gui(d.getSan().getChuSan(), "Khách hủy lịch", khach.getHoTen() + " đã hủy " + moTa(d) + "." + hoan, "/chu-san/dat-san");
         thongBao.gui(khach, "Đã hủy lịch đặt sân", "Bạn đã hủy " + moTa(d) + "." + hoan, lienKet(d));
         thongBao.ghi(LoaiNhatKy.HUY_SAN, khach.getEmail(), "Hủy " + moTa(d), d, d.getTienHoan(), false);
+    }
+
+    public void danhGia(Long id, NguoiDung khach, Integer soSao, String nhanXet) {
+        DatSan d = cuaKhach(id, khach);
+        if (d.getTrangThai() != TrangThaiDat.HOAN_THANH) throw new NghiepVuException("Chỉ đánh giá được lịch đã hoàn thành");
+        if (d.isDaDanhGia()) throw new NghiepVuException("Bạn đã đánh giá lượt đặt này");
+        if (soSao == null || soSao < 1 || soSao > 5) throw new NghiepVuException("Vui lòng chọn số sao trước khi gửi");
+        if (nhanXet != null && nhanXet.length() > 1000) throw new NghiepVuException("Nhận xét tối đa 1000 ký tự");
+        SanBong s = sanRepo.khoa(d.getSan().getId()).orElseThrow(KhongTimThayException::new);
+        DanhGia g = new DanhGia();
+        g.setDatSan(d);
+        g.setSan(s);
+        g.setKhach(khach);
+        g.setSoSao(soSao);
+        g.setNhanXet(nhanXet == null || nhanXet.isBlank() ? null : nhanXet.trim());
+        g.setNgayTao(bayGio());
+        danhGiaRepo.saveAndFlush(g);
+        d.setDaDanhGia(true);
+        s.setDiemTrungBinh(danhGiaRepo.diemTrungBinh(s.getId()));
+        s.setSoDanhGia(danhGiaRepo.countBySanId(s.getId()));
     }
 
     // ----- Chủ sân -----

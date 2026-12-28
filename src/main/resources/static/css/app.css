@@ -163,6 +163,11 @@ dl.chi-tiet dd { margin: 0; overflow-wrap: anywhere; }
 
 /* Khác */
 .qr { width: 220px; border: 1px solid var(--vien); border-radius: var(--bo); padding: 4px; background: #fff; }
+.chon-sao { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+.chon-sao input { position: absolute; opacity: 0; }
+.chon-sao label { font-size: 2.1rem; line-height: 1; color: #a9b3ac; cursor: pointer; padding: 0 3px; }
+.chon-sao input:checked ~ label, .chon-sao label:hover, .chon-sao label:hover ~ label { color: #c98f00; }
+.chon-sao input:focus-visible + label { outline: 3px solid var(--lam); }
 .dong-tg { list-style: none; margin: 0; padding: 0; }
 .dong-tg li { display: grid; grid-template-columns: 150px 1fr auto; gap: 4px 16px; padding: 12px 16px; border-bottom: 1px solid var(--vien); align-items: baseline; }
 .dong-tg li:last-child { border-bottom: 0; }

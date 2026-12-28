@@ -10,7 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Chức năng của khách thuê. */
+/** Chức năng của khách thuê: đặt sân, trả cọc, hủy và đánh giá. */
 @Controller
 @RequestMapping("/khach")
 public class KhachController {
@@ -67,6 +67,14 @@ public class KhachController {
     public String huy(@PathVariable Long id, @RequestAttribute NguoiDung toi, RedirectAttributes ra) {
         datSan.huy(id, toi);
         ra.addFlashAttribute("thanhCong", "Đã hủy lịch đặt sân.");
+        return "redirect:/khach/dat-san/" + id;
+    }
+
+    @PostMapping("/dat-san/{id}/danh-gia")
+    public String danhGia(@PathVariable Long id, @RequestAttribute NguoiDung toi, @RequestParam(required = false) Integer soSao,
+                          @RequestParam(required = false) String nhanXet, RedirectAttributes ra) {
+        datSan.danhGia(id, toi, soSao, nhanXet);
+        ra.addFlashAttribute("thanhCong", "Cảm ơn bạn đã đánh giá sân.");
         return "redirect:/khach/dat-san/" + id;
     }
 }

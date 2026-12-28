@@ -33,6 +33,11 @@
   </svg>
 </th:block>
 
+<span th:fragment="diem(s)">
+  <span class="sao" th:if="${s.soDanhGia > 0}" th:text="|★ ${#numbers.formatDecimal(s.diemTrungBinh, 1, 1)} (${s.soDanhGia} đánh giá)|"></span>
+  <span class="nhat nho" th:unless="${s.soDanhGia > 0}">Chưa có đánh giá</span>
+</span>
+
 <!-- Thông tin một lượt đặt, dùng cho khách, quản trị viên và biên nhận -->
 <dl th:fragment="chiTietDat(d)" class="chi-tiet">
   <dt>Mã đặt sân</dt><dd class="so" th:text="${d.ma}"></dd>

@@ -27,7 +27,7 @@
       <div class="noi">
         <h2 th:text="${s.ten}"></h2>
         <p class="nhat nho" th:text="${s.diaChi}"></p>
-        <p class="hang"><span class="tt" th:text="|Sân ${s.loaiSan} người|"></span></p>
+        <p class="hang"><span class="tt" th:text="|Sân ${s.loaiSan} người|"></span> <span th:replace="~{manh :: diem(${s})}"></span></p>
         <p class="gia"><strong class="so" th:text="${@dd.tien(s.giaMoiGio)}"></strong> /giờ</p>
       </div>
     </a>

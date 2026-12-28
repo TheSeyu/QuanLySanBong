@@ -27,6 +27,14 @@
       <p class="bao luu-y" style="margin:0" th:if="${d.trangThai.name() == 'CHO_XAC_NHAN'}">◷ Khung giờ đang được giữ cho bạn. Chủ sân sẽ xác nhận trước khi bạn chuyển cọc.</p>
       <p class="bao luu-y" style="margin:0" th:if="${d.trangThai.name() == 'CHO_COC' and d.baoCocLuc != null}" th:text="|◷ Bạn đã báo chuyển cọc lúc ${@dd.luc(d.baoCocLuc)}. Chủ sân đang kiểm tra.|"></p>
 
+      <form class="the cot" th:if="${d.trangThai.name() == 'HOAN_THANH' and !d.daDanhGia}" th:action="@{/khach/dat-san/{id}/danh-gia(id=${d.id})}" method="post">
+        <h1>Đánh giá sân</h1>
+        <fieldset><legend class="nhan">Số sao</legend>
+          <div class="chon-sao"><th:block th:each="i : ${ {5, 4, 3, 2, 1} }"><input type="radio" name="soSao" th:id="|sao${i}|" th:value="${i}"><label th:for="|sao${i}|" th:title="|${i} sao|"><span aria-hidden="true">★</span><span class="an" th:text="|${i} sao|"></span></label></th:block></div></fieldset>
+        <div class="truong"><label for="nhanXet">Nhận xét (không bắt buộc)</label><textarea id="nhanXet" name="nhanXet" maxlength="1000"></textarea></div>
+        <div><button class="nut">Gửi đánh giá</button></div>
+      </form>
+
       <section class="the cot">
         <div class="hai-dau"><h2>Thông tin đặt sân</h2><th:block th:replace="~{manh :: ttDat(${d.trangThai})}"></th:block></div>
         <dl th:replace="~{manh :: chiTietDat(${d})}"></dl>

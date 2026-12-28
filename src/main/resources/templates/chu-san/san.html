@@ -13,6 +13,7 @@
           <div class="hai-dau"><h2 th:text="${s.ten}"></h2><th:block th:replace="~{manh :: ttSan(${s})}"></th:block></div>
           <p class="nhat nho" th:text="${s.diaChi}"></p>
           <p class="so" th:text="|Sân ${s.loaiSan} người · ${@dd.tien(s.giaMoiGio)}/giờ|"></p>
+          <p><span th:replace="~{manh :: diem(${s})}"></span></p>
           <p class="loi-truong" th:if="${s.lyDoTuChoi}" th:text="|Lý do từ chối: ${s.lyDoTuChoi}. Sửa thông tin để gửi duyệt lại.|"></p>
           <div class="hang" style="margin-top:auto;padding-top:10px">
             <a class="nut be" th:href="@{/chu-san/san/{id}/lich(id=${s.id})}">Lịch và giá</a>

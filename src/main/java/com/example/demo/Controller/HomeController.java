@@ -1,9 +1,11 @@
 package com.example.demo.Controller;
 
 import com.example.demo.Entity.*;
+import com.example.demo.Repository.DanhGiaRepository;
 import com.example.demo.Service.*;
 import java.time.*;
 import java.util.stream.IntStream;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,10 +15,12 @@ import org.springframework.web.bind.annotation.*;
 @Controller
 public class HomeController {
     private final SanBongService san;
+    private final DanhGiaRepository danhGiaRepo;
     private final Clock dongHo;
 
-    public HomeController(SanBongService san, Clock dongHo) {
+    public HomeController(SanBongService san, DanhGiaRepository danhGiaRepo, Clock dongHo) {
         this.san = san;
+        this.danhGiaRepo = danhGiaRepo;
         this.dongHo = dongHo;
     }
 
@@ -46,6 +50,7 @@ public class HomeController {
     public String chiTiet(@PathVariable Long id, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ngay,
                           Model model) {
         napLich(id, ngay, model);
+        model.addAttribute("danhGia", danhGiaRepo.cuaSan(id, PageRequest.of(0, 20)));
         return "san-chi-tiet";
     }
 
