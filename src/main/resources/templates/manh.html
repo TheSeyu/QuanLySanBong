@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Thông báo kết quả thao tác -->
+<th:block th:fragment="bao">
+  <div class="bao duoc" role="status" th:if="${thanhCong}" th:text="|✓ ${thanhCong}|"></div>
+  <div class="bao hong" role="alert" th:if="${loi}" th:text="|⚠ ${loi}|"></div>
+</th:block>
+
+</body>
+</html>

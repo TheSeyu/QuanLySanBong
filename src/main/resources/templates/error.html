@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Có lỗi · FMS Sân bóng</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<main class="hep">
+  <div class="the cot" th:with="ma=${status}">
+    <h1 th:text="${ma == 404 ? 'Không tìm thấy trang' : ma == 403 ? 'Bạn không có quyền mở trang này' : ma == 413 ? 'Tệp quá lớn' : ma == 400 ? 'Dữ liệu gửi lên không hợp lệ' : 'Hệ thống đang gặp lỗi'}"></h1>
+    <p th:text="${ma == 404 ? 'Đường dẫn không đúng, hoặc nội dung đã bị gỡ.' : ma == 403 ? 'Hãy đăng nhập bằng tài khoản phù hợp. Nếu bạn để trang mở quá lâu, hãy tải lại và thử lần nữa.' : ma == 413 ? 'Mỗi tệp tối đa 5MB. Hãy quay lại và chọn tệp nhỏ hơn.' : ma == 400 ? 'Hãy quay lại, kiểm tra các ô đã nhập rồi gửi lại.' : 'Thao tác chưa được thực hiện. Vui lòng thử lại sau ít phút.'}"></p>
+    <a class="nut" th:href="@{/}">Về trang chủ</a>
+  </div>
+</main>
+</body>
+</html>
