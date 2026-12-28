@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Thông tin sân', ~{::main})}">
+<body>
+<main class="vua">
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <form class="the cot" th:with="sua=${san != null}" th:action="${san != null ? '/chu-san/san/' + san.id + '/sua' : '/chu-san/san/them'}" th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
+    <h1 th:text="${sua ? 'Sửa thông tin sân' : 'Thêm sân mới'}"></h1>
+    <div class="truong"><label for="ten">Tên sân</label><input th:field="*{ten}"><p class="loi-truong" th:if="${#fields.hasErrors('ten')}" th:text="${#fields.errors('ten')[0]}"></p></div>
+    <div class="truong"><label for="diaChi">Địa chỉ</label><input th:field="*{diaChi}"><p class="loi-truong" th:if="${#fields.hasErrors('diaChi')}" th:text="${#fields.errors('diaChi')[0]}"></p></div>
+    <div class="luoi-form" style="align-items:start">
+      <div class="truong"><label for="loaiSan">Loại sân</label><select th:field="*{loaiSan}"><option value="5">5 người</option><option value="7">7 người</option><option value="11">11 người</option></select>
+        <p class="loi-truong" th:if="${#fields.hasErrors('loaiSan') or #fields.hasErrors('loaiHopLe')}">Loại sân là 5, 7 hoặc 11 người</p></div>
+      <div class="truong"><label for="giaMoiGio">Giá thuê mỗi giờ (đồng)</label><input th:field="*{giaMoiGio}" type="number" min="1000" step="1000"><p class="loi-truong" th:if="${#fields.hasErrors('giaMoiGio')}" th:text="${#fields.errors('giaMoiGio')[0].startsWith('Failed') ? 'Giá thuê phải là số' : #fields.errors('giaMoiGio')[0]}"></p></div>
+    </div>
+    <div class="truong"><label for="moTa">Mô tả (không bắt buộc)</label><textarea th:field="*{moTa}" maxlength="2000"></textarea><p class="loi-truong" th:if="${#fields.hasErrors('moTa')}" th:text="${#fields.errors('moTa')[0]}"></p></div>
+    <div class="luoi-form">
+      <div class="truong"><label for="anh" th:text="${sua and san.anh != null ? 'Thay ảnh sân' : 'Ảnh sân (tối đa 5MB)'}"></label><input id="anh" name="anh" type="file" accept=".png,.gif,.jpg,.jpeg"></div>
+      <div class="truong"><label for="giayPhep" th:text="${sua and san.giayPhep != null ? 'Thay giấy phép kinh doanh' : 'Giấy phép kinh doanh (ảnh hoặc PDF)'}"></label><input id="giayPhep" name="giayPhep" type="file" accept=".png,.gif,.jpg,.jpeg,.pdf"></div>
+    </div>
+    <p class="nhat nho">Giấy phép chỉ quản trị viên xem được, dùng để duyệt sân.</p>
+    <div class="hang"><button class="nut" th:text="${sua ? 'Lưu thay đổi' : 'Thêm sân'}"></button><a class="nut phu" th:href="@{/chu-san/san}">Quay lại</a></div>
+  </form>
+</main>
+</body>
+</html>

@@ -112,6 +112,21 @@ details[open] > summary { margin-bottom: 12px; }
 .tt.xau { background: var(--do-nhat); color: var(--do); }
 .tt.xong { background: var(--lam-nhat); color: var(--lam); }
 
+/* Trang chủ */
+.mo-dau { background: var(--co-dam); color: #fff; margin: -28px calc(50% - 50vw) 28px; padding: 34px 20px 30px; overflow: hidden; }
+.mo-dau > div { max-width: 1080px; margin: 0 auto; padding: 0 2px; }
+.mo-dau h1 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); margin-bottom: 18px; }
+.tim { background: var(--giay); color: var(--muc); border-radius: var(--bo); padding: 18px; }
+@media (max-width: 760px) { .mo-dau { margin-top: -20px; padding: 24px 14px; } }
+.ds-san { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.san { background: var(--giay); border: 1px solid var(--vien); border-radius: var(--bo); overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+a.san:hover { border-color: var(--co); }
+.san .noi { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.san .gia { margin-top: auto; padding-top: 8px; }
+.gia strong { font: 600 1.2rem var(--chu-dau); }
+.hinh { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; background: var(--co); }
+.sao { color: #8a6300; font-weight: 600; white-space: nowrap; }
+
 /* Bảng */
 .bang { overflow-x: auto; background: var(--giay); border: 1px solid var(--vien); border-radius: var(--bo); }
 table { border-collapse: collapse; width: 100%; }

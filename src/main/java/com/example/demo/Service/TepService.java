@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-/** Lưu ảnh tải lên. Loại tệp được nhận diện từ nội dung, không dựa vào tên tệp. */
+/** Lưu ảnh và giấy phép tải lên. Loại tệp được nhận diện từ nội dung, không dựa vào tên tệp. */
 @Service
 public class TepService {
     private static final long TOI_DA = 5L * 1024 * 1024;
@@ -31,6 +31,14 @@ public class TepService {
         return luu(tep, "anh", duoi);
     }
 
+    /** Lưu giấy phép vào thư mục riêng, không truy cập được trực tiếp từ web. */
+    public String luuGiayPhep(MultipartFile tep) {
+        if (trong(tep)) return null;
+        String duoi = laPdf(tep) ? "pdf" : duoiAnh(tep);
+        if (duoi == null) throw new NghiepVuException("Giấy phép phải là ảnh hoặc tệp PDF");
+        return luu(tep, "giay-phep", duoi);
+    }
+
     private boolean trong(MultipartFile tep) {
         if (tep == null || tep.isEmpty()) return true;
         if (tep.getSize() > TOI_DA) throw new NghiepVuException("Tệp quá lớn, tối đa 5MB");
@@ -43,6 +51,14 @@ public class TepService {
             return doc.hasNext() ? ANH.get(doc.next().getFormatName()) : null;
         } catch (IOException e) {
             return null;
+        }
+    }
+
+    private boolean laPdf(MultipartFile tep) {
+        try (InputStream in = tep.getInputStream()) {
+            return Arrays.equals(in.readNBytes(5), "%PDF-".getBytes());
+        } catch (IOException e) {
+            return false;
         }
     }
 

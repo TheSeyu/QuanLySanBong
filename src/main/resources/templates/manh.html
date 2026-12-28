@@ -7,5 +7,22 @@
   <div class="bao hong" role="alert" th:if="${loi}" th:text="|⚠ ${loi}|"></div>
 </th:block>
 
+<th:block th:fragment="ttSan(s)" th:switch="${s.trangThai.name()}">
+  <span th:case="'HOAT_DONG'" class="tt" th:classappend="${s.dangMo ? 'tot' : ''}" th:text="${s.dangMo ? '✓ Đang hoạt động' : '⏸ Tạm đóng'}"></span>
+  <span th:case="'CHO_DUYET'" class="tt cho">◷ Chờ duyệt</span>
+  <span th:case="*" class="tt xau" th:text="|✕ ${s.trangThai.nhan}|"></span>
+</th:block>
+
+<!-- Ảnh sân; sân chưa có ảnh thì vẽ sơ đồ sân -->
+<th:block th:fragment="hinh(s)">
+  <img class="hinh" th:if="${s.anh}" th:src="@{/anh/{t}(t=${s.anh})}" th:alt="|Ảnh ${s.ten}|">
+  <svg class="hinh" th:unless="${s.anh}" viewBox="0 0 320 180" aria-hidden="true">
+    <rect width="320" height="180" fill="#1d6b3a"/>
+    <path fill="#22773f" d="M0 0h40v180H0zM80 0h40v180H80zM160 0h40v180h-40zM240 0h40v180h-40z"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"><rect x="18" y="16" width="284" height="148"/><path d="M160 16v148M18 52h42v76H18M302 52h-42v76h42"/><circle cx="160" cy="90" r="26"/></g>
+    <text x="160" y="98" text-anchor="middle" fill="#fff" font-size="24" font-weight="600" font-family="Bahnschrift, Segoe UI, sans-serif" th:text="${s.loaiSan}">5</text>
+  </svg>
+</th:block>
+
 </body>
 </html>

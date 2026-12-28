@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Sân của tôi', ~{::main})}">
+<body>
+<main>
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="cot">
+    <div class="hai-dau"><h1>Sân của tôi</h1><div class="hang"><span class="nhat so" th:text="|${dsSan.size()}/${toiDa} sân|"></span><a class="nut" th:if="${dsSan.size() < toiDa}" th:href="@{/chu-san/san/them}">Thêm sân mới</a></div></div>
+    <div class="the trong-rong" th:if="${dsSan.isEmpty()}"><h2>Bạn chưa có sân bóng nào</h2><p>Thêm sân đầu tiên, quản trị viên sẽ duyệt trước khi sân hiển thị cho khách.</p></div>
+    <div class="ds-san">
+      <article class="san" th:each="s : ${dsSan}">
+        <th:block th:replace="~{manh :: hinh(${s})}"></th:block>
+        <div class="noi">
+          <div class="hai-dau"><h2 th:text="${s.ten}"></h2><th:block th:replace="~{manh :: ttSan(${s})}"></th:block></div>
+          <p class="nhat nho" th:text="${s.diaChi}"></p>
+          <p class="so" th:text="|Sân ${s.loaiSan} người · ${@dd.tien(s.giaMoiGio)}/giờ|"></p>
+          <div class="hang" style="margin-top:auto;padding-top:10px">
+            <a class="nut phu be" th:href="@{/chu-san/san/{id}/sua(id=${s.id})}">Sửa</a>
+            <form th:action="@{/chu-san/san/{id}/dong-mo(id=${s.id})}" method="post"><button class="nut phu be" th:text="${s.dangMo ? 'Tạm đóng' : 'Mở lại'}"></button></form>
+            <form th:action="@{/chu-san/san/{id}/xoa(id=${s.id})}" method="post" th:data-xac-nhan="|Xóa sân ${s.ten}? Không thể hoàn tác.|"><button class="nut nguy be">Xóa</button></form>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</main>
+</body>
+</html>
