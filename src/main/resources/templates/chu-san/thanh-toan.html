@@ -20,6 +20,26 @@
         </div>
       </article>
     </section>
+    <section class="cot">
+      <div class="hai-dau"><h2>Công nợ chưa thu</h2><strong class="so" th:text="${@dd.tien(tongNo)}"></strong></div>
+      <div class="the nhat" th:if="${congNo.isEmpty()}">Không có công nợ.</div>
+      <article class="the the-dat" th:each="d : ${congNo}">
+        <div><h3 th:text="|${d.ma} · ${d.khach.hoTen}|"></h3><p class="so" th:text="|${d.san.ten}, ${@dd.khung(d.phutBatDau, d.phutKetThuc)} ngày ${@dd.ngay(d.ngay)}|"></p><p>Còn phải thu <strong class="so" th:text="${@dd.tien(d.conLai)}"></strong></p></div>
+        <form th:action="@{/chu-san/thanh-toan/{id}/thu-du(id=${d.id})}" method="post" th:with="moTa=|Xác nhận đã thu ${@dd.tien(d.conLai)} của ${d.ma}?|" th:data-xac-nhan="${moTa}"><button class="nut">Đã thu đủ</button></form>
+      </article>
+    </section>
+    <section class="cot">
+      <h2>Giao dịch đã nhận cọc</h2>
+      <div class="the nhat" th:if="${daNhan.isEmpty()}">Chưa có giao dịch nào.</div>
+      <div class="bang" th:unless="${daNhan.isEmpty()}"><table>
+        <thead><tr><th>Mã</th><th>Khách thuê</th><th>Sân</th><th>Nhận cọc lúc</th><th class="phai">Tiền cọc</th><th class="phai">Còn lại</th><th>Tình trạng</th><th></th></tr></thead>
+        <tbody><tr th:each="d : ${daNhan}">
+          <td class="so" th:text="${d.ma}"></td><td th:text="${d.khach.hoTen}"></td><td th:text="${d.san.ten}"></td><td class="so" th:text="${@dd.luc(d.nhanCocLuc)}"></td>
+          <td class="phai so" th:text="${@dd.tien(d.tienCoc)}"></td><td class="phai so" th:text="${@dd.tien(d.conLai)}"></td>
+          <td th:text="${d.trangThai.name() == 'DA_HUY' ? 'Đã hủy, ' + d.trangThaiHoan.nhan.toLowerCase() : d.thuDuLuc != null ? 'Đã thu đủ' : 'Chưa thu phần còn lại'}"></td>
+          <td><a th:href="@{/bien-nhan/{id}(id=${d.id})}">Biên nhận</a></td></tr></tbody>
+      </table></div>
+    </section>
   </div>
 </main>
 </body>

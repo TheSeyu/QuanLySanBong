@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{khung :: trang('Biên nhận', ~{::main})}">
+<body>
+<main class="vua">
+  <th:block th:replace="~{manh :: bao}"></th:block>
+  <div class="the cot">
+    <div class="hai-dau"><h1>Biên nhận thanh toán</h1><button type="button" class="nut phu be khong-in" data-in>In hoặc lưu PDF</button></div>
+    <p class="nhat">FMS Sân bóng · Biên nhận này không thay thế hóa đơn thuế.</p>
+    <dl class="chi-tiet">
+      <dt>Khách thuê</dt><dd th:text="|${d.khach.hoTen}${d.khach.soDienThoai != null ? ' · ' + d.khach.soDienThoai : ''}|"></dd>
+      <dt>Chủ sân</dt><dd th:text="|${d.san.chuSan.hoTen}${d.san.chuSan.soDienThoai != null ? ' · ' + d.san.chuSan.soDienThoai : ''}|"></dd>
+    </dl>
+    <dl th:replace="~{manh :: chiTietDat(${d})}"></dl>
+    <p><strong class="so" th:text="|Đã thanh toán: ${@dd.tien(d.tienCoc + (d.thuDuLuc != null ? d.conLai : 0) - (d.hoanLuc != null ? d.tienHoan : 0))}|"></strong></p>
+  </div>
+</main>
+</body>
+</html>

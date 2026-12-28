@@ -18,11 +18,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class TaiKhoanController {
     private final TaiKhoanService taiKhoan;
     private final ThongBaoRepository thongBaoRepo;
+    private final DatSanRepository datRepo;
     private final VietQr vietQr;
 
-    public TaiKhoanController(TaiKhoanService taiKhoan, ThongBaoRepository thongBaoRepo, VietQr vietQr) {
+    public TaiKhoanController(TaiKhoanService taiKhoan, ThongBaoRepository thongBaoRepo, DatSanRepository datRepo, VietQr vietQr) {
         this.taiKhoan = taiKhoan;
         this.thongBaoRepo = thongBaoRepo;
+        this.datRepo = datRepo;
         this.vietQr = vietQr;
     }
 
@@ -140,5 +142,16 @@ public class TaiKhoanController {
     public String docHet(@RequestAttribute NguoiDung toi) {
         thongBaoRepo.docHet(toi.getId());
         return "redirect:/thong-bao";
+    }
+
+    /** Biên nhận: chỉ khách, chủ sân của lượt đặt và quản trị viên xem được. */
+    @GetMapping("/bien-nhan/{id}")
+    public String bienNhan(@PathVariable Long id, @RequestAttribute NguoiDung toi, Model model) {
+        DatSan d = datRepo.chiTiet(id).filter(x -> x.getNhanCocLuc() != null)
+            .filter(x -> toi.getVaiTro() == VaiTro.QUAN_TRI || x.getKhach().getId().equals(toi.getId())
+                || x.getSan().getChuSan().getId().equals(toi.getId()))
+            .orElseThrow(KhongTimThayException::new);
+        model.addAttribute("d", d);
+        return "bien-nhan";
     }
 }

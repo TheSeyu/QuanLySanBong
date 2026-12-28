@@ -172,3 +172,9 @@ dialog { border: 0; border-radius: var(--bo); padding: 24px; max-width: 420px; w
 dialog::backdrop { background: #0c1a12a6; }
 dialog p { margin-bottom: 20px; white-space: pre-line; }
 @media (prefers-reduced-motion: no-preference) { .nut, .o, .loc a { transition: background-color .12s; } }
+@media print {
+  .dau, footer, .khong-in, .bao, dialog { display: none !important; }
+  body { background: #fff; }
+  main { padding: 0; max-width: none; }
+  .cot-bd i, .tt { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

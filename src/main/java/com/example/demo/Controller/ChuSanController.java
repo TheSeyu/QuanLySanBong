@@ -190,9 +190,17 @@ public class ChuSanController {
     @GetMapping("/thanh-toan")
     public String thanhToan(@RequestAttribute NguoiDung toi, Model model) {
         List<DatSan> ds = datRepo.cuaChuSan(toi.getId());
+        LocalDateTime luc = LocalDateTime.now(dongHo);
         List<DatSan> choXacMinh = ds.stream().filter(d -> d.getNhanCocLuc() == null
             && (d.getBaoCocLuc() != null || d.getTrangThai() == TrangThaiDat.CHO_COC)).toList();
+        List<DatSan> congNo = ds.stream().filter(d -> d.getThuDuLuc() == null && d.getNhanCocLuc() != null
+            && (d.getTrangThai() == TrangThaiDat.HOAN_THANH || d.getTrangThai() == TrangThaiDat.DA_DAT_COC)
+            && !luc.isBefore(d.getBatDau())).toList();
         model.addAttribute("choXacMinh", choXacMinh);
+        model.addAttribute("congNo", congNo);
+        model.addAttribute("tongNo", congNo.stream().mapToLong(DatSan::getConLai).sum());
+        model.addAttribute("daNhan", ds.stream().filter(d -> d.getNhanCocLuc() != null)
+            .sorted(Comparator.comparing(DatSan::getNhanCocLuc).reversed()).limit(50).toList());
         return "chu-san/thanh-toan";
     }
 
@@ -201,6 +209,7 @@ public class ChuSanController {
         String tb = switch (viec) {
             case "nhan-coc" -> { datSan.nhanCoc(id, toi); yield "Đã xác nhận nhận tiền cọc"; }
             case "chua-nhan" -> { datSan.chuaNhanCoc(id, toi); yield "Đã báo khách kiểm tra lại giao dịch"; }
+            case "thu-du" -> { datSan.thuDu(id, toi); yield "Đã ghi nhận thu đủ tiền"; }
             default -> throw new KhongTimThayException();
         };
         ra.addFlashAttribute("thanhCong", tb);

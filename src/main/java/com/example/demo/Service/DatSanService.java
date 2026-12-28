@@ -167,6 +167,16 @@ public class DatSanService {
         thongBao.ghi(LoaiNhatKy.THANH_TOAN, chu.getEmail(), "Chưa nhận được cọc " + d.getMa(), d, d.getTienCoc(), true);
     }
 
+    public void thuDu(Long id, NguoiDung chu) {
+        DatSan d = cuaChuSan(id, chu);
+        if (d.getThuDuLuc() != null || !Set.of(TrangThaiDat.DA_DAT_COC, TrangThaiDat.HOAN_THANH).contains(d.getTrangThai()))
+            throw new NghiepVuException("Lịch này không còn khoản cần thu");
+        if (bayGio().isBefore(d.getBatDau())) throw new NghiepVuException("Phần còn lại được thu tại sân, từ giờ bắt đầu trận");
+        d.setThuDuLuc(bayGio());
+        thongBao.gui(d.getKhach(), "Đã thanh toán đủ", "Chủ sân đã nhận đủ tiền cho " + moTa(d) + ". Biên nhận đã sẵn sàng.", "/bien-nhan/" + d.getId());
+        thongBao.ghi(LoaiNhatKy.THANH_TOAN, chu.getEmail(), "Thu phần còn lại " + d.getMa(), d, d.getConLai(), false);
+    }
+
     // ----- Dùng chung -----
 
     private DatSan cuaKhach(Long id, NguoiDung khach) {

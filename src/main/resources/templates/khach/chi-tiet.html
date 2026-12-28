@@ -30,6 +30,7 @@
       <section class="the cot">
         <div class="hai-dau"><h2>Thông tin đặt sân</h2><th:block th:replace="~{manh :: ttDat(${d.trangThai})}"></th:block></div>
         <dl th:replace="~{manh :: chiTietDat(${d})}"></dl>
+        <p th:if="${d.nhanCocLuc != null}"><a th:href="@{/bien-nhan/{id}(id=${d.id})}">Xem biên nhận</a></p>
       </section>
     </div>
     <aside class="cot">

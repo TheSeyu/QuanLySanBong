@@ -29,6 +29,7 @@ window.addEventListener('pageshow', () => document.querySelectorAll('form[data-d
   delete f.dataset.daHoi;
 }));
 
+document.querySelectorAll('[data-in]').forEach((b) => b.addEventListener('click', () => window.print()));
 document.querySelectorAll('[data-tu-gui]').forEach((i) => i.addEventListener('change', () => i.form.requestSubmit()));
 
 // Lịch trống tự cập nhật mỗi 2 giây
